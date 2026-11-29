@@ -7,6 +7,7 @@ if (typeof _proc.env !== 'object' || _proc.env === null) _proc.env = {};
 import { useRef } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { GLView } from 'expo-gl';
+import { Renderer } from 'expo-three';
 
 const THREE = require('three');
 
@@ -34,21 +35,7 @@ export default function SaviSphere3D({ status, size = 340 }: Props) {
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
     camera.position.z = 4.2;
 
-    const renderer = new THREE.WebGLRenderer({
-      canvas: {
-        width,
-        height,
-        style: {},
-        addEventListener: () => {},
-        removeEventListener: () => {},
-        clientHeight: height,
-        clientWidth: width,
-        getContext: () => gl,
-      } as any,
-      context: gl,
-      antialias: true,
-      alpha: true,
-    });
+    const renderer = new Renderer({ gl, antialias: true, alpha: true });
     renderer.setSize(width, height);
     renderer.setClearColor(0x000000, 0);
 

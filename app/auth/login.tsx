@@ -16,15 +16,17 @@ import {
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { authService } from '@/services/authService';
-import { supabase } from '@/lib/supabase';
 import { colors } from '@/constants/theme';
 import { getVersionLabel } from '@/utils/appVersion';
 import DevelopedByFooter from '@/components/shared/DevelopedByFooter';
 
 // Build-time fingerprint so a stale install is obvious at a glance.
-const BUILD_TAG = 'savi-build-3';
-// @ts-ignore - private field, used only for a visual sanity check
-const KEY_TAIL = String((supabase as any)?.supabaseKey ?? '').slice(-6) || 'none';
+const BUILD_TAG = 'savi-build-4';
+// Show the Supabase anon key fingerprint that's actually baked into the bundle.
+const ENV_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || '';
+const ENV_LEN = ENV_KEY.length;
+const ENV_TAIL = ENV_KEY ? ENV_KEY.slice(-5) : 'NONE';
+const ENV_URL = (process.env.EXPO_PUBLIC_SUPABASE_URL || 'NONE').replace('https://', '').split('.')[0];
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -323,7 +325,9 @@ export default function LoginScreen() {
                 </View>
 
                 <Text style={styles.versionText}>{getVersionLabel()}</Text>
-                <Text style={styles.versionText}>{BUILD_TAG} · key …{KEY_TAIL}</Text>
+                <Text style={styles.versionText}>{BUILD_TAG}</Text>
+                <Text style={styles.versionText}>proj: {ENV_URL}</Text>
+                <Text style={styles.versionText}>key len {ENV_LEN} tail {ENV_TAIL}</Text>
             </>
           </Animated.View>
           <DevelopedByFooter />

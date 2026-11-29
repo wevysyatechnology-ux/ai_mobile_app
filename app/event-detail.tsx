@@ -81,7 +81,7 @@ export default function EventDetail() {
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
           <ChevronLeft size={22} color={colors.text_primary} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Event Detail</Text>
+        <Text style={styles.headerTitle}>Event details</Text>
         <TouchableOpacity
           style={styles.scanBtn}
           onPress={() => router.push('/attendance-scan' as any)}
@@ -97,11 +97,11 @@ export default function EventDetail() {
       ) : notFound || !event ? (
         <View style={styles.centered}>
           <AlertCircle size={48} color={colors.text_muted} />
-          <Text style={styles.notFoundText}>Event not found</Text>
+          <Text style={styles.notFoundText}>We could not find this event.</Text>
           <TouchableOpacity
             style={styles.backToListBtn}
             onPress={() => router.push('/event-meetings' as any)}>
-            <Text style={styles.backToListText}>View All Events</Text>
+            <Text style={styles.backToListText}>View all events</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -180,7 +180,7 @@ export default function EventDetail() {
           {!isCompleted && event.meeting_link ? (
             <TouchableOpacity style={styles.joinBtn} onPress={handleJoin} activeOpacity={0.85}>
               <Video size={16} color={colors.bg_primary} />
-              <Text style={styles.joinBtnText}>Join Meeting</Text>
+              <Text style={styles.joinBtnText}>Join the meeting</Text>
               <ExternalLink size={14} color={colors.bg_primary} />
             </TouchableOpacity>
           ) : null}
@@ -196,7 +196,7 @@ export default function EventDetail() {
             }
             activeOpacity={0.85}>
             <Mic size={16} color={colors.accent_green_bright} />
-            <Text style={styles.summarizeBtnText}>Summarize This Meeting</Text>
+            <Text style={styles.summarizeBtnText}>Summarise this meeting</Text>
           </TouchableOpacity>
 
           {/* View all events */}
@@ -204,7 +204,7 @@ export default function EventDetail() {
             style={styles.allEventsBtn}
             onPress={() => router.push('/event-meetings' as any)}
             activeOpacity={0.8}>
-            <Text style={styles.allEventsBtnText}>View All Events</Text>
+            <Text style={styles.allEventsBtnText}>View all events</Text>
           </TouchableOpacity>
         <DevelopedByFooter />
         </ScrollView>

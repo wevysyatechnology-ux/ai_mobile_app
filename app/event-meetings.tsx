@@ -106,7 +106,7 @@ export default function EventMeetings() {
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
           <ChevronLeft size={22} color={colors.text_primary} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Event Meetings</Text>
+        <Text style={styles.headerTitle}>Event meetings</Text>
         <TouchableOpacity
           style={styles.scanBtn}
           onPress={() => router.push('/attendance-scan' as any)}
@@ -287,7 +287,7 @@ function EventCard({ event, isCompleted, isHighlighted, onJoin, onRead }: EventC
             onPress={() => onJoin(event.meeting_link!)}
             activeOpacity={0.85}>
             <Video size={14} color={colors.bg_primary} />
-            <Text style={styles.joinBtnText}>Join Meeting</Text>
+            <Text style={styles.joinBtnText}>Join the meeting</Text>
             <ExternalLink size={12} color={colors.bg_primary} />
           </TouchableOpacity>
         ) : null}

@@ -253,7 +253,7 @@ export default function ChannelDetailScreen() {
 
   const handleCreatePost = async () => {
     if (!user || !channel || !newPostTitle.trim()) {
-      Alert.alert('Error', 'Please fill in the title');
+      Alert.alert('Missing title', 'Please add a short title for your post.');
       return;
     }
 
@@ -272,13 +272,13 @@ export default function ChannelDetailScreen() {
         setNewPostTitle('');
         setNewPostContent('');
         setShowCreatePost(false);
-        Alert.alert('Success', 'Post created successfully');
+        Alert.alert('Posted', 'Your post is live — members can see it now.');
       } else {
-        Alert.alert('Error', 'Failed to create post');
+        Alert.alert('Could not post', 'Something went wrong. Please try once more.');
       }
     } catch (error) {
       console.error('Error creating post:', error);
-      Alert.alert('Error', 'Failed to create post');
+      Alert.alert('Could not post', 'Something went wrong. Please try once more.');
     } finally {
       setCreating(false);
     }
@@ -323,7 +323,7 @@ export default function ChannelDetailScreen() {
   if (!channel) {
     return (
       <View style={styles.errorContainer}>
-        <Text style={styles.errorText}>Channel not found</Text>
+        <Text style={styles.errorText}>We could not find this channel.</Text>
       </View>
     );
   }
@@ -354,17 +354,17 @@ export default function ChannelDetailScreen() {
 
         {showCreatePost && getChannelType(channel.slug) === 'posts' && (
           <View style={styles.createPostCard}>
-            <Text style={styles.createPostTitle}>Create New Post</Text>
+            <Text style={styles.createPostTitle}>Create a new post</Text>
             <TextInput
               style={styles.input}
-              placeholder="Title"
+              placeholder="Give it a short, clear title"
               placeholderTextColor={COLORS.textSecondary}
               value={newPostTitle}
               onChangeText={setNewPostTitle}
             />
             <TextInput
               style={[styles.input, styles.textArea]}
-              placeholder="Description (optional)"
+              placeholder="Add more details (optional)"
               placeholderTextColor={COLORS.textSecondary}
               value={newPostContent}
               onChangeText={setNewPostContent}
@@ -442,7 +442,7 @@ export default function ChannelDetailScreen() {
               {filteredLinks.length === 0 ? (
                 <View style={styles.emptyState}>
                   <Text style={styles.emptyStateText}>No links yet</Text>
-                  <Text style={styles.emptyStateSubtext}>Create a new link using +</Text>
+                  <Text style={styles.emptyStateSubtext}>Tap + to send your first link.</Text>
                 </View>
               ) : (
                 filteredLinks.map((link) => (
@@ -481,7 +481,7 @@ export default function ChannelDetailScreen() {
               {deals.length === 0 ? (
                 <View style={styles.emptyState}>
                   <Text style={styles.emptyStateText}>No deals yet</Text>
-                  <Text style={styles.emptyStateSubtext}>Create a new deal using +</Text>
+                  <Text style={styles.emptyStateSubtext}>Tap + to post your first deal.</Text>
                 </View>
               ) : (
                 deals.map((deal) => (
@@ -508,7 +508,7 @@ export default function ChannelDetailScreen() {
               {meetings.length === 0 ? (
                 <View style={styles.emptyState}>
                   <Text style={styles.emptyStateText}>No meetings yet</Text>
-                  <Text style={styles.emptyStateSubtext}>Schedule a meeting using +</Text>
+                  <Text style={styles.emptyStateSubtext}>Tap + to log your first i2We meeting.</Text>
                 </View>
               ) : (
                 meetings.map((meeting) => (
@@ -666,9 +666,9 @@ export default function ChannelDetailScreen() {
               <Text style={styles.sectionTitle}>Posts ({posts.length})</Text>
               {posts.length === 0 ? (
                 <View style={styles.emptyState}>
-                  <Text style={styles.emptyStateText}>No posts yet</Text>
+                  <Text style={styles.emptyStateText}>Nothing posted yet</Text>
                   <Text style={styles.emptyStateSubtext}>
-                    Be the first to create a post in this channel
+                    Be the first to share something in this channel.
                   </Text>
                 </View>
               ) : (

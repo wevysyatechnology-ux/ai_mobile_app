@@ -213,7 +213,7 @@ export default function Activity() {
           <>
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeaderRow}>
-                <Text style={styles.sectionTitle}>Links Detail</Text>
+                <Text style={styles.sectionTitle}>Your links</Text>
                 <TouchableOpacity
                   style={styles.sectionToggleButton}
                   onPress={() => toggleSection('links')}>
@@ -258,7 +258,7 @@ export default function Activity() {
                   </View>
 
                   {filteredLinks.length === 0 ? (
-                    <Text style={styles.emptyText}>No links found for this filter.</Text>
+                    <Text style={styles.emptyText}>No links match this filter yet.</Text>
                   ) : (
                     filteredLinks.map((link) => (
                       <View key={link.id} style={styles.detailCard}>
@@ -306,7 +306,7 @@ export default function Activity() {
 
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeaderRow}>
-                <Text style={styles.sectionTitle}>New Deal Posted</Text>
+                <Text style={styles.sectionTitle}>New deals</Text>
                 <TouchableOpacity
                   style={styles.sectionToggleButton}
                   onPress={() => toggleSection('deals')}>
@@ -319,7 +319,7 @@ export default function Activity() {
               {expandedSections.deals && (
                 <>
                   {deals.length === 0 ? (
-                    <Text style={styles.emptyText}>No deals available.</Text>
+                    <Text style={styles.emptyText}>No deals to show right now.</Text>
                   ) : (
                     deals.map((deal) => (
                       <View key={deal.id} style={styles.detailCard}>
@@ -360,7 +360,7 @@ export default function Activity() {
 
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeaderRow}>
-                <Text style={styles.sectionTitle}>Upcoming Meetings</Text>
+                <Text style={styles.sectionTitle}>Upcoming meetings</Text>
                 <TouchableOpacity
                   style={styles.sectionToggleButton}
                   onPress={() => toggleSection('meetings')}>
@@ -373,7 +373,7 @@ export default function Activity() {
               {expandedSections.meetings && (
                 <>
                   {meetings.length === 0 ? (
-                    <Text style={styles.emptyText}>No meetings available.</Text>
+                    <Text style={styles.emptyText}>No meetings scheduled yet.</Text>
                   ) : (
                     meetings.map((meeting) => (
                       <View key={meeting.id} style={styles.detailCard}>
@@ -412,7 +412,7 @@ export default function Activity() {
 
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeaderRow}>
-                <Text style={styles.sectionTitle}>AI Suggestion</Text>
+                <Text style={styles.sectionTitle}>Suggestions from Savi</Text>
                 <TouchableOpacity
                   style={styles.sectionToggleButton}
                   onPress={() => toggleSection('suggestions')}>
@@ -425,7 +425,7 @@ export default function Activity() {
               {expandedSections.suggestions && (
                 <>
                   {aiSuggestions.length === 0 ? (
-                    <Text style={styles.emptyText}>No AI suggestions available.</Text>
+                    <Text style={styles.emptyText}>Savi has no suggestions for you right now.</Text>
                   ) : (
                     aiSuggestions.map((suggestion) => (
                       <View key={suggestion.id} style={styles.detailCard}>

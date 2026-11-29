@@ -89,7 +89,7 @@ export default function ChannelsScreen() {
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
           <ChevronLeft size={24} color={COLORS.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>All Channels</Text>
+        <Text style={styles.headerTitle}>All channels</Text>
         <TouchableOpacity style={styles.iconButton}>
           <Grid size={24} color={COLORS.text} />
         </TouchableOpacity>
@@ -107,7 +107,7 @@ export default function ChannelsScreen() {
         ) : (
           <>
             <View style={styles.categorySection}>
-              <Text style={styles.categoryTitle}>PRIORITY</Text>
+              <Text style={styles.categoryTitle}>FOR YOU</Text>
               {priorityChannels.map((channel) => (
                 <ChannelCard
                   key={channel.id}
@@ -119,7 +119,7 @@ export default function ChannelsScreen() {
             </View>
 
             <View style={styles.categorySection}>
-              <Text style={styles.categoryTitle}>MORE CHANNELS</Text>
+              <Text style={styles.categoryTitle}>EXPLORE MORE</Text>
               {otherChannels.map((channel) => (
                 <ChannelCard
                   key={channel.id}

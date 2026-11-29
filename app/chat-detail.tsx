@@ -158,7 +158,7 @@ export default function ChatDetailScreen() {
       setMessages((prev) => (prev.some((m) => m.id === message.id) ? prev : [...prev, message]));
       setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 100);
     } catch (error: any) {
-      Alert.alert('Error', error?.message || 'Could not send message.');
+      Alert.alert('Could not send', error?.message || 'Your message did not go through. Please try once more.');
       setInput(body);
     } finally {
       setSending(false);
@@ -177,7 +177,7 @@ export default function ChatDetailScreen() {
         setContactPhone(phone);
       }
     } catch (error: any) {
-      Alert.alert('Error', error?.message || 'Could not update contact consent.');
+      Alert.alert('Could not update', error?.message || 'We were unable to update your contact preference. Please try once more.');
     } finally {
       setConsentLoading(false);
     }
@@ -186,7 +186,7 @@ export default function ChatDetailScreen() {
   const openWhatsApp = () => {
     if (!contactPhone) return;
     Linking.openURL(buildWhatsAppLink(contactPhone)).catch(() =>
-      Alert.alert('Unable to open WhatsApp', 'Could not open WhatsApp for this number.')
+      Alert.alert('WhatsApp not available', 'We could not open WhatsApp for this number.')
     );
   };
 
@@ -201,7 +201,7 @@ export default function ChatDetailScreen() {
   if (!connection || connection.status !== 'accepted') {
     return (
       <View style={styles.centeredContainer}>
-        <Text style={styles.emptyStateText}>This chat isn't available.</Text>
+        <Text style={styles.emptyStateText}>This chat is not available.</Text>
         <TouchableOpacity onPress={() => router.back()} style={styles.backLink}>
           <Text style={styles.backLinkText}>Go back</Text>
         </TouchableOpacity>
@@ -303,7 +303,7 @@ export default function ChatDetailScreen() {
           );
         }}
         ListEmptyComponent={
-          <Text style={styles.emptyStateText}>Say hello to start the conversation.</Text>
+          <Text style={styles.emptyStateText}>Say Namaskaram to start the conversation.</Text>
         }
       />
 

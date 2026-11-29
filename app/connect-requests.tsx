@@ -42,7 +42,7 @@ export default function ConnectRequestsScreen() {
       await ConnectionsService.respondToRequest(connectionId, accept);
       await loadConnections();
     } catch (error: any) {
-      Alert.alert('Error', error?.message || 'Could not respond to this request.');
+      Alert.alert('Could not respond', error?.message || 'Something went wrong. Please try once more.');
     } finally {
       setRespondingId(null);
     }
@@ -151,7 +151,7 @@ export default function ConnectRequestsScreen() {
 
               {c.status === 'accepted' && (
                 <TouchableOpacity style={styles.chatButton} onPress={() => openChat(c.id)}>
-                  <Text style={styles.chatButtonText}>Open Chat</Text>
+                  <Text style={styles.chatButtonText}>Open chat</Text>
                 </TouchableOpacity>
               )}
             </View>

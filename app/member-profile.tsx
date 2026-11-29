@@ -70,7 +70,7 @@ export default function MemberProfileScreen() {
       const result = await ConnectionsService.sendConnectRequest(params.id);
       setConnection(result);
     } catch (error: any) {
-      Alert.alert('Error', error?.message || 'Could not send connect request.');
+      Alert.alert('Could not send request', error?.message || 'Something went wrong. Please try once more.');
     } finally {
       setActionLoading(false);
     }
@@ -83,7 +83,7 @@ export default function MemberProfileScreen() {
       await ConnectionsService.respondToRequest(connection.id, accept);
       await loadConnection();
     } catch (error: any) {
-      Alert.alert('Error', error?.message || 'Could not respond to this request.');
+      Alert.alert('Could not respond', error?.message || 'Something went wrong. Please try once more.');
     } finally {
       setActionLoading(false);
     }
@@ -195,7 +195,7 @@ export default function MemberProfileScreen() {
           </View>
 
           <View style={styles.houseCard}>
-            <Text style={styles.houseTitle}>House Details</Text>
+            <Text style={styles.houseTitle}>House details</Text>
             <View style={styles.houseRow}>
               <Text style={styles.houseLabel}>House</Text>
               <Text style={styles.houseValue}>{houseDetails?.name || 'Not set'}</Text>
@@ -253,7 +253,7 @@ export default function MemberProfileScreen() {
             </View>
           ) : connection.status === 'accepted' ? (
             <TouchableOpacity style={styles.connectButton} onPress={openChat} activeOpacity={0.85}>
-              <Text style={styles.connectButtonText}>Open Chat</Text>
+              <Text style={styles.connectButtonText}>Open chat</Text>
             </TouchableOpacity>
           ) : (
             <View style={styles.contactNotice}>

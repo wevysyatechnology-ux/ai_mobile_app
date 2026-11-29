@@ -165,7 +165,7 @@ export default function SaviVoiceScreen() {
         style={StyleSheet.absoluteFill}
       />
 
-      {/* Native Three.js sphere — falls back to radial glow until dev client is rebuilt */}
+      {/* Native Three.js sphere via expo-gl */}
       <View style={styles.sphereWrap} pointerEvents="none">
         {SaviSphere3D ? (
           <SaviSphere3D status={status} size={340} />
@@ -175,11 +175,11 @@ export default function SaviVoiceScreen() {
               colors={['rgba(52,211,153,0.35)', 'rgba(4,92,0,0.15)', 'transparent']}
               style={{ position: 'absolute', width: 340, height: 340, borderRadius: 999 }}
             />
-            <Text style={{ color: colors.accent_green_glow, fontFamily: fontFamily.regular, fontSize: 10, textAlign: 'center', paddingHorizontal: 20 }}>
-              {SPHERE_LOAD_ERROR
-                ? `sphere load error:\n${SPHERE_LOAD_ERROR.slice(0, 220)}`
-                : 'Rebuild dev client to load 3D sphere'}
-            </Text>
+            {SPHERE_LOAD_ERROR ? (
+              <Text style={{ color: colors.accent_green_glow, fontFamily: fontFamily.regular, fontSize: 10, textAlign: 'center', paddingHorizontal: 20 }}>
+                sphere load error:{'\n'}{SPHERE_LOAD_ERROR.slice(0, 220)}
+              </Text>
+            ) : null}
           </View>
         )}
       </View>

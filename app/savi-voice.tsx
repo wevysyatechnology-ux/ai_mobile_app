@@ -12,8 +12,8 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { WebView } from 'react-native-webview';
 import { LinearGradient } from 'expo-linear-gradient';
+import SaviOrb from '@/components/ai/SaviOrb';
 import {
   Camera as CameraIcon,
   Keyboard as KeyboardIcon,
@@ -25,7 +25,6 @@ import {
 } from 'lucide-react-native';
 
 import { colors, fontFamily } from '@/constants/theme';
-import { SAVI_SPHERE_HTML } from '@/components/ai/saviSphereHtml';
 import { saviService } from '@/services/saviService';
 import { saviVoiceLoop } from '@/services/saviVoiceLoop';
 
@@ -74,15 +73,19 @@ export default function SaviVoiceScreen() {
       autoStopRef.current = null;
     }
     setStatus('thinking');
+    setReply('');
     try {
-      const { transcript: heard, reply: r } = await saviVoiceLoop.stopAndRespond(conversationId);
+      // 1. Show the transcript the moment Whisper returns (~2-4s)
+      const heard = await saviVoiceLoop.stopAndTranscribe();
       setTranscript(heard);
+      // 2. Then ask Savi for a reply (~3-5s more)
+      const r = await saviVoiceLoop.respondTo(heard, conversationId);
       setConversationId(r.conversation_id);
       setReply(r.reply);
       setStatus('speaking');
     } catch (err: any) {
       const msg = err?.message || JSON.stringify(err) || 'Could not process that';
-      setReply(`[stop error] ${msg}`);
+      setReply(`[error] ${msg}`);
       setStatus('idle');
     }
   };
@@ -153,17 +156,9 @@ export default function SaviVoiceScreen() {
         style={StyleSheet.absoluteFill}
       />
 
-      {/* Three.js sphere via WebView — hidden until the native module is rebuilt */}
+      {/* Native pulsing orb — no WebView, no CDN, no rebuild needed */}
       <View style={styles.sphereWrap} pointerEvents="none">
-        <WebView
-          originWhitelist={['*']}
-          source={{ html: SAVI_SPHERE_HTML }}
-          style={{ flex: 1, backgroundColor: 'transparent' }}
-          javaScriptEnabled
-          scrollEnabled={false}
-          mixedContentMode="always"
-          opaque={false}
-        />
+        <SaviOrb status={status} />
       </View>
 
       {/* Edge glow ring */}

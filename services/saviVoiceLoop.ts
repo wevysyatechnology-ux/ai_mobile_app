@@ -75,10 +75,8 @@ export const saviVoiceLoop = {
     }
   },
 
-  async stopAndRespond(conversationId: string | null): Promise<{
-    transcript: string;
-    reply: SaviReply;
-  }> {
+  /** Transcribe only — returns the heard text so the UI can show it fast. */
+  async stopAndTranscribe(): Promise<string> {
     if (!activeRecording) throw new Error('Not recording');
     const rec = activeRecording;
     activeRecording = null;
@@ -91,23 +89,31 @@ export const saviVoiceLoop = {
       encoding: FileSystem.EncodingType.Base64,
     });
 
-    // STT
     const { data: sttData, error: sttErr } = await supabase.functions.invoke('savi-stt', {
       body: { audio_base64: audioB64, mime: 'audio/m4a' },
     });
     if (sttErr) throw sttErr;
     const transcript = String(sttData?.text ?? '').trim();
     if (!transcript) throw new Error('Could not hear anything — try again?');
+    return transcript;
+  },
 
-    // Chat
+  /** Send the transcribed text to Savi and fire TTS in the background. */
+  async respondTo(transcript: string, conversationId: string | null): Promise<SaviReply> {
     const reply = await saviService.sendMessage(transcript, conversationId);
-
-    // Fire-and-forget TTS so the text reply shows immediately; audio plays
-    // when it arrives. This cuts perceived latency by 5-15s.
     saviVoiceLoop.speak(reply.reply).catch((err) => {
       console.warn('Savi TTS failed, reply shown as text only', err);
     });
+    return reply;
+  },
 
+  /** Legacy combined call — kept for compatibility. */
+  async stopAndRespond(conversationId: string | null): Promise<{
+    transcript: string;
+    reply: SaviReply;
+  }> {
+    const transcript = await saviVoiceLoop.stopAndTranscribe();
+    const reply = await saviVoiceLoop.respondTo(transcript, conversationId);
     return { transcript, reply };
   },
 

@@ -1,4 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import type * as React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import {
   Animated,
@@ -13,7 +14,16 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import SaviSphere3D from '@/components/ai/SaviSphere3D';
+// Lazy-load the 3D sphere so the route still works if expo-gl/three aren't
+// bundled into the dev client yet. Falls back to a static radial glow until
+// the next rebuild.
+let SaviSphere3D: React.ComponentType<{ status: any; size?: number }> | null = null;
+try {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  SaviSphere3D = require('@/components/ai/SaviSphere3D').default;
+} catch {
+  SaviSphere3D = null;
+}
 import {
   Camera as CameraIcon,
   Keyboard as KeyboardIcon,
@@ -156,9 +166,21 @@ export default function SaviVoiceScreen() {
         style={StyleSheet.absoluteFill}
       />
 
-      {/* Native Three.js sphere via expo-gl + @react-three/fiber */}
+      {/* Native Three.js sphere — falls back to radial glow until dev client is rebuilt */}
       <View style={styles.sphereWrap} pointerEvents="none">
-        <SaviSphere3D status={status} size={340} />
+        {SaviSphere3D ? (
+          <SaviSphere3D status={status} size={340} />
+        ) : (
+          <View style={{ width: 340, height: 340, alignItems: 'center', justifyContent: 'center' }}>
+            <LinearGradient
+              colors={['rgba(52,211,153,0.35)', 'rgba(4,92,0,0.15)', 'transparent']}
+              style={{ position: 'absolute', width: 340, height: 340, borderRadius: 999 }}
+            />
+            <Text style={{ color: colors.text_muted, fontFamily: fontFamily.regular, fontSize: 11, textAlign: 'center', paddingHorizontal: 30 }}>
+              Rebuild dev client to load 3D sphere{'\n'}(npx expo run:android --device)
+            </Text>
+          </View>
+        )}
       </View>
 
       {/* Edge glow ring */}

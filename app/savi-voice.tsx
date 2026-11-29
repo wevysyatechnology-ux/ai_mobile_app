@@ -3,10 +3,12 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Easing,
+  KeyboardAvoidingView,
   Platform,
   Pressable,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -16,22 +18,50 @@ import {
   Camera as CameraIcon,
   Keyboard as KeyboardIcon,
   Mic,
+  Send,
   Settings as SettingsIcon,
   X,
 } from 'lucide-react-native';
 
 import { colors, fontFamily } from '@/constants/theme';
 import { SAVI_SPHERE_HTML } from '@/components/ai/saviSphereHtml';
+import { saviService } from '@/services/saviService';
 
 type SaviStatus = 'listening' | 'thinking' | 'speaking' | 'idle';
 
 export default function SaviVoiceScreen() {
   const router = useRouter();
   const [status, setStatus] = useState<SaviStatus>('listening');
-  const [transcript, setTranscript] = useState<string>('Find me a fintech advisor');
+  const [transcript, setTranscript] = useState<string>('Namaste. I am Savi. What are we solving today?');
+  const [reply, setReply] = useState<string>('');
+  const [showKeyboard, setShowKeyboard] = useState(false);
+  const [draft, setDraft] = useState('');
+  const [conversationId, setConversationId] = useState<string | null>(null);
 
   const pulse = useRef(new Animated.Value(0)).current;
   const dot = useRef(new Animated.Value(0)).current;
+
+  const sendMessage = async (text: string) => {
+    const message = text.trim();
+    if (!message) return;
+    setTranscript(message);
+    setDraft('');
+    setShowKeyboard(false);
+    setStatus('thinking');
+    try {
+      const res = await saviService.sendMessage(message, conversationId);
+      setConversationId(res.conversation_id);
+      setReply(res.reply);
+      setStatus('speaking');
+    } catch (err: any) {
+      setReply(
+        err?.message?.includes('OPENAI_API_KEY')
+          ? 'Savi is almost ready — the OpenAI key still needs to be added on Supabase.'
+          : 'Sorry, I could not reach the network just now. Try again?',
+      );
+      setStatus('idle');
+    }
+  };
 
   useEffect(() => {
     Animated.loop(
@@ -56,7 +86,7 @@ export default function SaviVoiceScreen() {
     status === 'listening' ? 'Savi • Listening'
     : status === 'thinking' ? 'Savi • Thinking'
     : status === 'speaking' ? 'Savi • Speaking'
-    : 'Savi';
+    : 'Savi • Ready';
 
   return (
     <View style={styles.root}>
@@ -128,18 +158,47 @@ export default function SaviVoiceScreen() {
         {/* ── Center spacer to let sphere breathe ────────────────── */}
         <View style={styles.center} />
 
-        {/* ── Transcript + thinking indicator ────────────────────── */}
+        {/* ── Transcript + Savi reply ────────────────────────────── */}
         <View style={styles.transcriptBlock}>
           <Text style={styles.transcript} numberOfLines={3}>
             "{transcript}"
           </Text>
-          <View style={styles.thinkingRow}>
-            <Animated.View
-              style={[styles.thinkingDot, { opacity: thinkingDotOpacity }]}
-            />
-            <Text style={styles.thinkingText}>Searching the Grid…</Text>
-          </View>
+          {status === 'thinking' ? (
+            <View style={styles.thinkingRow}>
+              <Animated.View style={[styles.thinkingDot, { opacity: thinkingDotOpacity }]} />
+              <Text style={styles.thinkingText}>Searching the Grid…</Text>
+            </View>
+          ) : reply ? (
+            <Text style={styles.replyText} numberOfLines={6}>{reply}</Text>
+          ) : null}
         </View>
+
+        {/* ── Keyboard input ─────────────────────────────────────── */}
+        {showKeyboard && (
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            style={styles.inputRow}
+          >
+            <TextInput
+              value={draft}
+              onChangeText={setDraft}
+              placeholder="Ask Savi anything…"
+              placeholderTextColor={colors.text_muted}
+              style={styles.input}
+              multiline
+              autoFocus
+              onSubmitEditing={() => sendMessage(draft)}
+              returnKeyType="send"
+            />
+            <Pressable
+              style={styles.sendBtn}
+              onPress={() => sendMessage(draft)}
+              disabled={!draft.trim()}
+            >
+              <Send size={18} color={colors.bg_primary} strokeWidth={2.5} />
+            </Pressable>
+          </KeyboardAvoidingView>
+        )}
 
         {/* ── Bottom dock ────────────────────────────────────────── */}
         <View style={styles.dock}>
@@ -151,7 +210,7 @@ export default function SaviVoiceScreen() {
           </Pressable>
 
           <Pressable
-            onPress={() => setStatus(status === 'listening' ? 'idle' : 'listening')}
+            onPress={() => setShowKeyboard(true)}
             style={styles.micWrap}
           >
             <Animated.View
@@ -167,7 +226,7 @@ export default function SaviVoiceScreen() {
 
           <Pressable
             style={({ pressed }) => [styles.dockIconBtn, pressed && styles.dockIconBtnPressed]}
-            onPress={() => { /* keyboard placeholder */ }}
+            onPress={() => setShowKeyboard((v) => !v)}
           >
             <KeyboardIcon size={22} color={colors.text_secondary} strokeWidth={1.75} />
           </Pressable>
@@ -324,6 +383,46 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.regular,
     fontSize: 12.5,
     letterSpacing: 0.3,
+  },
+  replyText: {
+    marginTop: 14,
+    color: colors.accent_green_glow,
+    fontFamily: fontFamily.regular,
+    fontSize: 15,
+    lineHeight: 22,
+    textAlign: 'center',
+    paddingHorizontal: 12,
+  },
+
+  // Keyboard input
+  inputRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 24,
+    backgroundColor: 'rgba(13, 57, 52, 0.75)',
+    borderWidth: 1,
+    borderColor: 'rgba(52, 211, 153, 0.35)',
+    marginBottom: 12,
+  },
+  input: {
+    flex: 1,
+    color: colors.text_primary,
+    fontFamily: fontFamily.regular,
+    fontSize: 15,
+    maxHeight: 100,
+    paddingVertical: 6,
+    paddingHorizontal: 8,
+  },
+  sendBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 999,
+    backgroundColor: colors.accent_green_bright,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   // Dock

@@ -34,9 +34,32 @@ export const saviVoiceLoop = {
       shouldDuckAndroid: true,
     });
 
-    const { recording } = await Audio.Recording.createAsync(
-      Audio.RecordingOptionsPresets.HIGH_QUALITY,
-    );
+    // Whisper needs ~16kHz mono. Smaller files = much faster upload on mobile.
+    const { recording } = await Audio.Recording.createAsync({
+      android: {
+        extension: '.m4a',
+        outputFormat: Audio.AndroidOutputFormat.MPEG_4,
+        audioEncoder: Audio.AndroidAudioEncoder.AAC,
+        sampleRate: 16000,
+        numberOfChannels: 1,
+        bitRate: 32000,
+      },
+      ios: {
+        extension: '.m4a',
+        audioQuality: Audio.IOSAudioQuality.MEDIUM,
+        outputFormat: Audio.IOSOutputFormat.MPEG4AAC,
+        sampleRate: 16000,
+        numberOfChannels: 1,
+        bitRate: 32000,
+        linearPCMBitDepth: 16,
+        linearPCMIsBigEndian: false,
+        linearPCMIsFloat: false,
+      },
+      web: {
+        mimeType: 'audio/webm',
+        bitsPerSecond: 32000,
+      },
+    });
     activeRecording = recording;
   },
 
@@ -79,12 +102,11 @@ export const saviVoiceLoop = {
     // Chat
     const reply = await saviService.sendMessage(transcript, conversationId);
 
-    // TTS + playback (fire-and-forget on error so the reply still shows)
-    try {
-      await saviVoiceLoop.speak(reply.reply);
-    } catch (err) {
+    // Fire-and-forget TTS so the text reply shows immediately; audio plays
+    // when it arrives. This cuts perceived latency by 5-15s.
+    saviVoiceLoop.speak(reply.reply).catch((err) => {
       console.warn('Savi TTS failed, reply shown as text only', err);
-    }
+    });
 
     return { transcript, reply };
   },

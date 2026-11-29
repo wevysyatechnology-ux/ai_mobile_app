@@ -17,7 +17,7 @@ interface Prompt {
 }
 
 const PROMPTS: Prompt[] = [
-  { text: 'Find a CA in Bengaluru', icon: true, route: '/(tabs)/discover' },
+  { text: 'Find a member', icon: true, route: '/(tabs)/discover' },
   { text: 'Post a deal', icon: true, route: '/deals-form' },
   // No visitor flow exists yet (the Visitors channel is also "Coming Soon"),
   // and '/i2we-form' is a different feature — don't route there.

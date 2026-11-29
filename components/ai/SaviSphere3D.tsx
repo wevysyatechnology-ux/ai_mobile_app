@@ -1,7 +1,17 @@
+// Hermes (RN runtime) doesn't have process.emitWarning; three.js r150+
+// calls it unconditionally and crashes. Stub it BEFORE three loads.
+// NOTE: ES import statements are hoisted; require() preserves execution
+// order, so we use require() for three and fiber below.
+/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-require-imports */
+const _proc = (globalThis as any).process || ((globalThis as any).process = {});
+if (typeof _proc.emitWarning !== 'function') _proc.emitWarning = () => {};
+if (typeof _proc.env !== 'object') _proc.env = {};
+
 import { useMemo, useRef } from 'react';
 import { View, StyleSheet } from 'react-native';
-import { Canvas, useFrame } from '@react-three/fiber/native';
-import * as THREE from 'three';
+
+const THREE = require('three');
+const { Canvas, useFrame } = require('@react-three/fiber/native');
 
 export type SphereStatus = 'idle' | 'listening' | 'thinking' | 'speaking';
 
@@ -10,24 +20,12 @@ interface Props {
   size?: number;
 }
 
-/**
- * Savi Sphere 3D — native Three.js via @react-three/fiber on expo-gl.
- * Direct port of Anil's mockup: icosahedron (detail 28), vertex colors
- * from deep-forest → mint along Y, organic noise displacement animated
- * every frame, additive wireframe + point cloud + glowing inner core.
- * Spin/displacement amplitude varies with Savi's status.
- */
 function OrganicSphere({ status }: { status: SphereStatus }) {
-  const group = useRef<THREE.Group>(null);
-  const wireRef = useRef<THREE.Mesh>(null);
-  const pointsRef = useRef<THREE.Points>(null);
-  const coreRef = useRef<THREE.Mesh>(null);
+  const group = useRef<any>(null);
+  const coreRef = useRef<any>(null);
 
-  // Build geometry once. r128/three stores positions in a Float32Array; we
-  // keep a copy of the initial positions so we can displace them each frame
-  // without re-generating the mesh.
   const { baseGeom, pointGeom, orig, count } = useMemo(() => {
-    const detail = 20; // r125 mockup uses 28; dial down for mobile GPUs
+    const detail = 20;
     const radius = 1.35;
     const geo = new THREE.IcosahedronGeometry(radius, detail);
     const posAttr = geo.attributes.position;
@@ -65,7 +63,7 @@ function OrganicSphere({ status }: { status: SphereStatus }) {
     Math.sin(x * 2.1 + t * 1.8) * Math.cos(y * 2.5 + t * 1.5) * Math.sin(z * 2.2 + t * 1.2) +
     0.5 * Math.sin(x * 4.2 - t * 2.2) * Math.cos(z * 4.0 + t * 2.0);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }: { clock: { getElapsedTime: () => number } }) => {
     const time = clock.getElapsedTime();
     const amp =
       status === 'listening' ? 1.3
@@ -83,20 +81,17 @@ function OrganicSphere({ status }: { status: SphereStatus }) {
       group.current.rotation.z = Math.sin(time * 0.8) * 0.12;
     }
 
-    const posArr = baseGeom.attributes.position.array as Float32Array;
-    const partArr = pointGeom.attributes.position.array as Float32Array;
-
+    const posArr = baseGeom.attributes.position.array;
+    const partArr = pointGeom.attributes.position.array;
     for (let i = 0; i < count; i++) {
       const idx = i * 3;
       const ox = orig[idx], oy = orig[idx + 1], oz = orig[idx + 2];
       const len = Math.sqrt(ox * ox + oy * oy + oz * oz);
       const nx = ox / len, ny = oy / len, nz = oz / len;
-
       const w1 = noise(nx * 1.5, ny * 1.5, nz * 1.5, time * 1.4);
       const w2 = Math.sin(ny * 4.0 + time * 3.0) * 0.12;
       const w3 = Math.cos(nx * 3.5 - time * 2.5) * 0.08;
       const d = (w1 * 0.28 + w2 + w3) * (0.8 + 0.2 * Math.sin(time * 0.5)) * amp;
-
       const cx = ox + nx * d, cy = oy + ny * d, cz = oz + nz * d;
       posArr[idx] = cx; posArr[idx + 1] = cy; posArr[idx + 2] = cz;
       partArr[idx] = cx; partArr[idx + 1] = cy; partArr[idx + 2] = cz;
@@ -117,8 +112,7 @@ function OrganicSphere({ status }: { status: SphereStatus }) {
       <pointLight position={[4, 4, 4]} color={0x34d399} intensity={4.0} distance={50} />
       <pointLight position={[-4, -4, 4]} color={0x38bdf8} intensity={3.0} distance={50} />
 
-      {/* wireframe mesh */}
-      <mesh ref={wireRef} geometry={baseGeom}>
+      <mesh geometry={baseGeom}>
         <meshStandardMaterial
           wireframe
           vertexColors
@@ -130,8 +124,7 @@ function OrganicSphere({ status }: { status: SphereStatus }) {
         />
       </mesh>
 
-      {/* point cloud */}
-      <points ref={pointsRef} geometry={pointGeom}>
+      <points geometry={pointGeom}>
         <pointsMaterial
           size={0.065}
           vertexColors
@@ -143,7 +136,6 @@ function OrganicSphere({ status }: { status: SphereStatus }) {
         />
       </points>
 
-      {/* glowing core */}
       <mesh ref={coreRef}>
         <sphereGeometry args={[1.35 * 0.7, 24, 24]} />
         <meshBasicMaterial

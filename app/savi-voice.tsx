@@ -20,6 +20,7 @@ import {
   Mic,
   Send,
   Settings as SettingsIcon,
+  Square,
   X,
 } from 'lucide-react-native';
 
@@ -34,6 +35,7 @@ export default function SaviVoiceScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ q?: string }>();
   const [status, setStatus] = useState<SaviStatus>('idle');
+  const autoStopRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [transcript, setTranscript] = useState<string>('Namaste. I am Savi. Tap the mic and tell me what we are solving today.');
   const [reply, setReply] = useState<string>('');
   const [showKeyboard, setShowKeyboard] = useState(false);
@@ -66,21 +68,28 @@ export default function SaviVoiceScreen() {
     }
   };
 
+  const stopAndSend = async () => {
+    if (autoStopRef.current) {
+      clearTimeout(autoStopRef.current);
+      autoStopRef.current = null;
+    }
+    setStatus('thinking');
+    try {
+      const { transcript: heard, reply: r } = await saviVoiceLoop.stopAndRespond(conversationId);
+      setTranscript(heard);
+      setConversationId(r.conversation_id);
+      setReply(r.reply);
+      setStatus('speaking');
+    } catch (err: any) {
+      const msg = err?.message || JSON.stringify(err) || 'Could not process that';
+      setReply(`[stop error] ${msg}`);
+      setStatus('idle');
+    }
+  };
+
   const toggleMic = async () => {
     if (status === 'listening') {
-      // Stop and respond
-      setStatus('thinking');
-      try {
-        const { transcript: heard, reply: r } = await saviVoiceLoop.stopAndRespond(conversationId);
-        setTranscript(heard);
-        setConversationId(r.conversation_id);
-        setReply(r.reply);
-        setStatus('speaking');
-      } catch (err: any) {
-        const msg = err?.message || JSON.stringify(err) || 'Could not process that';
-        setReply(`[stop error] ${msg}`);
-        setStatus('idle');
-      }
+      await stopAndSend();
       return;
     }
     // Start listening
@@ -89,6 +98,10 @@ export default function SaviVoiceScreen() {
       setReply('');
       setTranscript('Listening…');
       setStatus('listening');
+      // Safety: auto-stop after 20s so we never get stuck.
+      autoStopRef.current = setTimeout(() => {
+        stopAndSend().catch(() => {});
+      }, 20000);
     } catch (err: any) {
       const msg = err?.message || JSON.stringify(err) || 'Unknown error';
       setReply(`[mic error] ${msg}`);
@@ -242,21 +255,30 @@ export default function SaviVoiceScreen() {
             <CameraIcon size={22} color={colors.text_secondary} strokeWidth={1.75} />
           </Pressable>
 
-          <Pressable
-            onPress={toggleMic}
-            onLongPress={() => setShowKeyboard(true)}
-            style={styles.micWrap}
-          >
-            <Animated.View
-              style={[
-                styles.micGlow,
-                { opacity: micGlowOpacity, transform: [{ scale: micScale }] },
-              ]}
-            />
-            <Animated.View style={[styles.micBtn, { transform: [{ scale: micScale }] }]}>
-              <Mic size={28} color={colors.bg_primary} strokeWidth={2.25} />
-            </Animated.View>
-          </Pressable>
+          <View style={{ alignItems: 'center' }}>
+            {status === 'listening' && (
+              <Text style={styles.micHint}>TAP TO SEND</Text>
+            )}
+            <Pressable
+              onPress={toggleMic}
+              onLongPress={() => setShowKeyboard(true)}
+              style={styles.micWrap}
+            >
+              <Animated.View
+                style={[
+                  styles.micGlow,
+                  { opacity: micGlowOpacity, transform: [{ scale: micScale }] },
+                ]}
+              />
+              <Animated.View style={[styles.micBtn, { transform: [{ scale: micScale }] }]}>
+                {status === 'listening' ? (
+                  <Square size={26} color={colors.bg_primary} strokeWidth={2.5} fill={colors.bg_primary} />
+                ) : (
+                  <Mic size={28} color={colors.bg_primary} strokeWidth={2.25} />
+                )}
+              </Animated.View>
+            </Pressable>
+          </View>
 
           <Pressable
             style={({ pressed }) => [styles.dockIconBtn, pressed && styles.dockIconBtnPressed]}
@@ -505,5 +527,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accent_green_bright,
     borderWidth: 2,
     borderColor: colors.accent_green_glow,
+  },
+  micHint: {
+    position: 'absolute',
+    top: -22,
+    color: colors.accent_green_bright,
+    fontFamily: fontFamily.semiBold,
+    fontSize: 11,
+    letterSpacing: 1.6,
   },
 });

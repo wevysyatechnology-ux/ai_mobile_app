@@ -36,14 +36,14 @@ export default function MemberCard({ member }: MemberCardProps) {
     try {
       const connection = await ConnectionsService.sendConnectRequest(member.id);
       if (connection.status === 'accepted') {
-        Alert.alert("You're already connected", `You're already connected with ${member.name}.`);
+        Alert.alert("You're already linked", `You're already linked with ${member.name}.`);
       } else if (connection.status === 'declined') {
-        Alert.alert('Not connected', `A connection with ${member.name} was previously declined.`);
+        Alert.alert('Not linked', `A link with ${member.name} was previously declined.`);
       } else {
-        Alert.alert('Request sent', `Connect request sent to ${member.name}.`);
+        Alert.alert('Link request sent', `Your link request has been sent to ${member.name}.`);
       }
     } catch (error: any) {
-      Alert.alert('Error', error?.message || 'Could not send connect request.');
+      Alert.alert('Could not send link request', error?.message || 'Something went wrong. Please try once more.');
     } finally {
       setConnecting(false);
     }
@@ -103,7 +103,7 @@ export default function MemberCard({ member }: MemberCardProps) {
           style={styles.viewButton}
           onPress={handleViewProfile}
           activeOpacity={0.7}>
-          <Text style={styles.viewButtonText}>View Profile</Text>
+          <Text style={styles.viewButtonText}>View profile</Text>
         </TouchableOpacity>
 
         <TouchableOpacity

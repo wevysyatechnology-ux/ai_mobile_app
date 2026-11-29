@@ -225,7 +225,7 @@ export default function MemberProfileScreen() {
               {actionLoading ? (
                 <ActivityIndicator size="small" color={colors.bg_primary} />
               ) : (
-                <Text style={styles.connectButtonText}>Connect</Text>
+                <Text style={styles.connectButtonText}>Send link</Text>
               )}
             </TouchableOpacity>
           ) : connection.status === 'pending' && connection.isRequester ? (

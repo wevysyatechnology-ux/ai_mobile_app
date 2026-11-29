@@ -151,8 +151,8 @@ export default function Discover() {
     {
       slug: 'connect-requests',
       icon: MessageCircle,
-      title: 'Connect Requests',
-      subtitle: 'Manage your connection requests and chats',
+      title: 'Link Requests',
+      subtitle: 'Manage your link requests and chats',
       color: colors.accent_green_bright,
       route: '/connect-requests' as const,
     },

@@ -414,8 +414,8 @@ export async function sendConnectRequestNotification(params: {
   return sendNotification({
     userId: params.recipientId,
     type: 'connect_request',
-    title: '🤝 New Connect Request',
-    body: `${params.requesterName} wants to connect with you.`,
+    title: '🤝 New link request',
+    body: `${params.requesterName} wants to link with you.`,
     data: {
       connectionId: params.connectionId,
       requesterName: params.requesterName,
@@ -437,8 +437,8 @@ export async function sendConnectAcceptedNotification(params: {
   return sendNotification({
     userId: params.recipientId,
     type: 'connect_accepted',
-    title: '✅ Connection Accepted',
-    body: `${params.accepterName} accepted your connect request. Start chatting!`,
+    title: '✅ Link accepted',
+    body: `${params.accepterName} accepted your link request. Start chatting!`,
     data: {
       connectionId: params.connectionId,
       accepterName: params.accepterName,
@@ -459,8 +459,8 @@ export async function sendConnectDeclinedNotification(params: {
   return sendNotification({
     userId: params.recipientId,
     type: 'connect_declined',
-    title: 'Connect Request Declined',
-    body: `${params.declinerName} declined your connect request.`,
+    title: 'Link request declined',
+    body: `${params.declinerName} declined your link request.`,
     data: {
       connectionId: params.connectionId,
       declinerName: params.declinerName,

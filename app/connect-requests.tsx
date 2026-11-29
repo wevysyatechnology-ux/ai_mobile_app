@@ -71,7 +71,7 @@ export default function ConnectRequestsScreen() {
           <ChevronLeft size={24} color={colors.text_primary} />
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit>
-          Connect Requests
+          Link requests
         </Text>
         <View style={styles.headerSpacer} />
       </View>
@@ -94,7 +94,7 @@ export default function ConnectRequestsScreen() {
       ) : visibleConnections.length === 0 ? (
         <View style={styles.emptyState}>
           <Text style={styles.emptyStateText}>
-            {tab === 'received' ? 'No connection requests yet' : "You haven't sent any requests yet"}
+            {tab === 'received' ? 'No link requests yet' : "You haven't sent any link requests yet"}
           </Text>
         </View>
       ) : (

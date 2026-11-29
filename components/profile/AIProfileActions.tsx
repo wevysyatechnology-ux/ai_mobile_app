@@ -1,37 +1,90 @@
 import { View, Text, StyleSheet, TouchableOpacity, Alert, Platform } from 'react-native';
+import { router } from 'expo-router';
 import { Sparkles, Users, TrendingUp } from 'lucide-react-native';
 import { colors, spacing, fontSize, borderRadius } from '@/constants/theme';
 import { useAIConsent } from '@/contexts/AIConsentContext';
 
-const ACTIONS = [
+type ActionKey = 'profile' | 'connections' | 'performance';
+
+const ACTIONS: Array<{
+  key: ActionKey;
+  icon: typeof Sparkles;
+  label: string;
+  description: string;
+}> = [
   {
+    key: 'profile',
     icon: Sparkles,
     label: 'Improve my profile',
     description: 'AI suggestions to enhance visibility',
   },
   {
+    key: 'connections',
     icon: Users,
     label: 'Suggest connections',
     description: 'Find members you should meet',
   },
   {
+    key: 'performance',
     icon: TrendingUp,
     label: 'How am I performing?',
     description: 'Get insights on your engagement',
   },
 ];
 
+const SOON_MESSAGES: Record<ActionKey, { title: string; body: string; goLabel: string }> = {
+  profile: {
+    title: 'Coming soon with Savi',
+    body: 'Savi, your AI assistant, will review your profile and suggest improvements. Until then, open your profile to keep it fresh.',
+    goLabel: 'Open my profile',
+  },
+  connections: {
+    title: 'Coming soon with Savi',
+    body: 'Savi will soon suggest members you should meet. For now, explore members in Discover.',
+    goLabel: 'Browse members',
+  },
+  performance: {
+    title: 'Coming soon with Savi',
+    body: 'Savi will share insights on your engagement. For now, see your links, deals and meetings in Activity.',
+    goLabel: 'Open Activity',
+  },
+};
+
+const GO_ROUTES: Record<ActionKey, string> = {
+  profile: '/(tabs)/profile',
+  connections: '/(tabs)/discover',
+  performance: '/(tabs)/activity',
+};
+
 export default function AIProfileActions() {
   const { isConsentGranted, consentStatus, requestConsent } = useAIConsent();
 
-  const handleActionPress = () => {
+  const showSoonMessage = (key: ActionKey) => {
+    const { title, body, goLabel } = SOON_MESSAGES[key];
+    const go = () => router.push(GO_ROUTES[key] as any);
+
+    if (Platform.OS === 'web') {
+      if (window.confirm(`${title}\n\n${body}\n\nTap OK to ${goLabel.toLowerCase()}.`)) {
+        go();
+      }
+      return;
+    }
+    Alert.alert(title, body, [
+      { text: 'Not now', style: 'cancel' },
+      { text: goLabel, onPress: go },
+    ]);
+  };
+
+  const handleActionPress = (key: ActionKey) => {
     if (isConsentGranted) {
-      // AI feature logic will be implemented here
+      showSoonMessage(key);
       return;
     }
     if (consentStatus === 'declined') {
       const msg = 'AI features are disabled. To enable them, go to Settings and accept the AI consent.';
-      Platform.OS === 'web' ? alert(msg) : Alert.alert('AI Features Disabled', msg);
+      Platform.OS === 'web'
+        ? window.alert(msg)
+        : Alert.alert('AI Features Disabled', msg);
       return;
     }
     requestConsent();
@@ -40,13 +93,13 @@ export default function AIProfileActions() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>AI Insights</Text>
-      {ACTIONS.map((action, index) => {
+      {ACTIONS.map((action) => {
         const IconComponent = action.icon;
         return (
           <TouchableOpacity
-            key={index}
+            key={action.key}
             style={[styles.actionCard, !isConsentGranted && styles.actionCardDisabled]}
-            onPress={handleActionPress}
+            onPress={() => handleActionPress(action.key)}
             activeOpacity={0.7}>
             <View style={styles.iconContainer}>
               <IconComponent size={20} color={colors.accent_green} />

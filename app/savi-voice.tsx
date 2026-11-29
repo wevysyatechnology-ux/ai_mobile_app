@@ -26,6 +26,7 @@ import {
 import { colors, fontFamily } from '@/constants/theme';
 import { SAVI_SPHERE_HTML } from '@/components/ai/saviSphereHtml';
 import { saviService } from '@/services/saviService';
+import { saviVoiceLoop } from '@/services/saviVoiceLoop';
 
 type SaviStatus = 'listening' | 'thinking' | 'speaking' | 'idle';
 
@@ -53,6 +54,7 @@ export default function SaviVoiceScreen() {
       setConversationId(res.conversation_id);
       setReply(res.reply);
       setStatus('speaking');
+      saviVoiceLoop.speak(res.reply).catch(() => { /* spoken reply optional */ });
     } catch (err: any) {
       setReply(
         err?.message?.includes('OPENAI_API_KEY')
@@ -62,6 +64,37 @@ export default function SaviVoiceScreen() {
       setStatus('idle');
     }
   };
+
+  const toggleMic = async () => {
+    if (status === 'listening') {
+      // Stop and respond
+      setStatus('thinking');
+      try {
+        const { transcript: heard, reply: r } = await saviVoiceLoop.stopAndRespond(conversationId);
+        setTranscript(heard);
+        setConversationId(r.conversation_id);
+        setReply(r.reply);
+        setStatus('speaking');
+      } catch (err: any) {
+        setReply(err?.message ?? 'Could not process that — try again?');
+        setStatus('idle');
+      }
+      return;
+    }
+    // Start listening
+    try {
+      await saviVoiceLoop.startListening();
+      setReply('');
+      setTranscript('Listening…');
+      setStatus('listening');
+    } catch (err: any) {
+      setReply(err?.message ?? 'Microphone permission is needed to talk to Savi.');
+    }
+  };
+
+  useEffect(() => {
+    return () => { saviVoiceLoop.cancel().catch(() => {}); };
+  }, []);
 
   useEffect(() => {
     Animated.loop(
@@ -210,7 +243,8 @@ export default function SaviVoiceScreen() {
           </Pressable>
 
           <Pressable
-            onPress={() => setShowKeyboard(true)}
+            onPress={toggleMic}
+            onLongPress={() => setShowKeyboard(true)}
             style={styles.micWrap}
           >
             <Animated.View

@@ -6,16 +6,36 @@ Default for testing on Anil's phone: **local release APK, sideload via AirDrop o
 
 ### Build a sideloadable APK
 
+**First-time only**, create `.env` at the repo root so JS env vars are baked
+into the bundle (gradlew does NOT read `eas.json`):
+
+```bash
+cat > .env <<'EOF'
+EXPO_PUBLIC_SUPABASE_URL=https://vlwppdpodavowfnyhtkh.supabase.co
+EXPO_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZsd3BwZHBvZGF2b3dmbnlodGtoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzAxMjE4NTcsImV4cCI6MjA4NTY5Nzg1N30.OaEap83s2sxAbuTnyhNVKZnZJwvifLyy9kIBm7rikrA
+EXPO_PUBLIC_VAPI_PUBLIC_KEY=8cb32723-3048-4a29-a0d7-994c1c38acd1
+EXPO_PUBLIC_VAPI_ASSISTANT_ID=3f1e8a79-f0a6-4d46-b3cd-19ef749dc0f8
+EOF
+```
+
+(`.env` is already gitignored.)
+
+Then build:
+
 ```bash
 cd ~/ai_mobile_app
 git checkout release/2.6.0-merged && git pull
 npm install
 cd android
+chmod +x gradlew           # first clone only
 ./gradlew clean assembleRelease
 ```
 
 APK lands at:
 `android/app/build/outputs/apk/release/app-release.apk`
+
+If the app shows "Network request failed" on login, `.env` wasn't present
+when the bundle was built — add it and rerun `./gradlew clean assembleRelease`.
 
 ### Install on phone
 

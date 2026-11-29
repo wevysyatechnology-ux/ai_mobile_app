@@ -14,14 +14,13 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-// Lazy-load the 3D sphere so the route still works if expo-gl/three aren't
-// bundled into the dev client yet. Falls back to a static radial glow until
-// the next rebuild.
 let SaviSphere3D: React.ComponentType<{ status: any; size?: number }> | null = null;
+let SPHERE_LOAD_ERROR: string | null = null;
 try {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   SaviSphere3D = require('@/components/ai/SaviSphere3D').default;
-} catch {
+} catch (e: any) {
+  SPHERE_LOAD_ERROR = String(e?.message || e || 'unknown');
   SaviSphere3D = null;
 }
 import {
@@ -176,8 +175,10 @@ export default function SaviVoiceScreen() {
               colors={['rgba(52,211,153,0.35)', 'rgba(4,92,0,0.15)', 'transparent']}
               style={{ position: 'absolute', width: 340, height: 340, borderRadius: 999 }}
             />
-            <Text style={{ color: colors.text_muted, fontFamily: fontFamily.regular, fontSize: 11, textAlign: 'center', paddingHorizontal: 30 }}>
-              Rebuild dev client to load 3D sphere{'\n'}(npx expo run:android --device)
+            <Text style={{ color: colors.accent_green_glow, fontFamily: fontFamily.regular, fontSize: 10, textAlign: 'center', paddingHorizontal: 20 }}>
+              {SPHERE_LOAD_ERROR
+                ? `sphere load error:\n${SPHERE_LOAD_ERROR.slice(0, 220)}`
+                : 'Rebuild dev client to load 3D sphere'}
             </Text>
           </View>
         )}

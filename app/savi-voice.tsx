@@ -140,17 +140,16 @@ export default function SaviVoiceScreen() {
         style={StyleSheet.absoluteFill}
       />
 
-      {/* Three.js sphere — centered 320x320 box so we can see WHERE the WebView lives */}
-      <View style={styles.sphereDebug}>
+      {/* Three.js sphere via WebView — hidden until the native module is rebuilt */}
+      <View style={styles.sphereWrap} pointerEvents="none">
         <WebView
           originWhitelist={['*']}
           source={{ html: SAVI_SPHERE_HTML }}
-          style={{ flex: 1, backgroundColor: '#113' }}
+          style={{ flex: 1, backgroundColor: 'transparent' }}
           javaScriptEnabled
           scrollEnabled={false}
           mixedContentMode="always"
-          onError={({ nativeEvent }) => setReply(`[sphere err] ${nativeEvent.description || 'unknown'}`)}
-          onMessage={(e) => setReply(`[sphere] ${e.nativeEvent.data}`)}
+          opaque={false}
         />
       </View>
 
@@ -287,17 +286,6 @@ const styles = StyleSheet.create({
     top: 0, left: 0, right: 0, bottom: 0,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  sphereDebug: {
-    position: 'absolute',
-    top: '20%',
-    left: '10%',
-    width: '80%',
-    height: 320,
-    backgroundColor: '#331',
-    borderWidth: 2,
-    borderColor: 'yellow',
-    zIndex: 1,
   },
   webviewContainer: {
     backgroundColor: 'transparent',

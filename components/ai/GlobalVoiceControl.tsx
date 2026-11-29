@@ -87,8 +87,8 @@ export default function GlobalVoiceControl() {
         return null;
     }
 
-    // Hide on voice-assistant page to avoid duplicate buttons
-    if (pathname === '/voice-assistant') {
+    // Hide on voice-assistant and Savi voice page to avoid duplicate buttons
+    if (pathname === '/voice-assistant' || pathname === '/savi-voice') {
         return null;
     }
 
@@ -186,6 +186,7 @@ export default function GlobalVoiceControl() {
         <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
             <FloatingVoiceButton
                 onPress={handleMicPress}
+                onLongPress={() => router.push('/savi-voice' as any)}
                 isListening={orbState === 'listening'}
                 isSpeaking={orbState === 'responding'}
             />

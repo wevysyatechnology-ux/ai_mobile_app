@@ -85,6 +85,10 @@ export default function RootLayout() {
             <Stack.Screen name="event-meetings" options={{ headerShown: false }} />
             <Stack.Screen name="event-detail" options={{ headerShown: false }} />
             <Stack.Screen name="attendance-scan" options={{ headerShown: false }} />
+            <Stack.Screen
+              name="savi-voice"
+              options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }}
+            />
             <Stack.Screen name="+not-found" />
           </Stack>
           <GlobalVoiceControl />

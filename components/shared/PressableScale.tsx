@@ -9,6 +9,7 @@ import Animated, {
 interface PressableScaleProps {
   children: ReactNode;
   onPress: () => void;
+  onLongPress?: () => void;
   style?: ViewStyle;
   scaleValue?: number;
   disabled?: boolean;
@@ -19,6 +20,7 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 export default function PressableScale({
   children,
   onPress,
+  onLongPress,
   style,
   scaleValue = 0.96,
   disabled = false,
@@ -46,6 +48,7 @@ export default function PressableScale({
   return (
     <AnimatedPressable
       onPress={onPress}
+      onLongPress={onLongPress}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
       disabled={disabled}

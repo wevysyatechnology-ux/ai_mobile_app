@@ -16,11 +16,12 @@ import { useEffect } from 'react';
 
 interface FloatingVoiceButtonProps {
   onPress: () => void;
+  onLongPress?: () => void;
   isListening?: boolean;
   isSpeaking?: boolean;
 }
 
-export default function FloatingVoiceButton({ onPress, isListening = false, isSpeaking = false }: FloatingVoiceButtonProps) {
+export default function FloatingVoiceButton({ onPress, onLongPress, isListening = false, isSpeaking = false }: FloatingVoiceButtonProps) {
   const scale = useSharedValue(1);
   const glowScale = useSharedValue(1);
 
@@ -69,7 +70,7 @@ export default function FloatingVoiceButton({ onPress, isListening = false, isSp
           style={styles.glowGradient}
         />
       </Animated.View>
-      <PressableScale onPress={onPress} scaleValue={0.9}>
+      <PressableScale onPress={onPress} onLongPress={onLongPress} scaleValue={0.9}>
         <LinearGradient
           colors={
             isSpeaking

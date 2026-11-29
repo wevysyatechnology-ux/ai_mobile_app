@@ -8,8 +8,10 @@ import { Platform } from 'react-native';
 const FALLBACK_URL = 'https://vlwppdpodavowfnyhtkh.supabase.co';
 const FALLBACK_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZsd3BwZHBvZGF2b3dmbnlodGtoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzAxMjE4NTcsImV4cCI6MjA4NTY5Nzg1N30.OaEap83s2sxAbuTnyhNVKZnZJwvifLyy9kIBm7rikrA';
 
-const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL || FALLBACK_URL;
-const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || FALLBACK_ANON_KEY;
+// Always use the hardcoded values — anon key is public and must be stable.
+// (process.env version was being corrupted somewhere between .env and the bundle.)
+const supabaseUrl = FALLBACK_URL;
+const supabaseAnonKey = FALLBACK_ANON_KEY;
 
 if (!supabaseUrl || !supabaseAnonKey) {
   console.error('🔴 Supabase Configuration Error:');

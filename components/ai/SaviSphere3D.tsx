@@ -151,11 +151,14 @@ function OrganicSphere({ status }: { status: SphereStatus }) {
 
 export default function SaviSphere3D({ status, size = 340 }: Props) {
   return (
-    <View style={[styles.wrap, { width: size, height: size }]} pointerEvents="none">
+    <View style={[styles.wrap, { width: size, height: size, borderWidth: 1, borderColor: 'yellow' }]} pointerEvents="none">
       <Canvas
         camera={{ position: [0, 0, 4.2], fov: 45 }}
-        gl={{ antialias: true, alpha: true }}
-        style={{ backgroundColor: 'transparent' }}
+        gl={{ antialias: true, alpha: true, premultipliedAlpha: false }}
+        onCreated={({ gl }: any) => {
+          try { gl.setClearColor(0x14231f, 1); } catch { /* ignore */ }
+        }}
+        style={{ flex: 1, backgroundColor: '#14231f' }}
       >
         <OrganicSphere status={status} />
       </Canvas>

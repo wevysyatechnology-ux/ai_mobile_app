@@ -12,10 +12,8 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { WebView } from 'react-native-webview';
 import { LinearGradient } from 'expo-linear-gradient';
-import SaviOrb from '@/components/ai/SaviOrb';
-import { SAVI_SPHERE_HTML } from '@/components/ai/saviSphereHtml';
+import SaviWireframeSphere from '@/components/ai/SaviWireframeSphere';
 import {
   Camera as CameraIcon,
   Keyboard as KeyboardIcon,
@@ -158,22 +156,9 @@ export default function SaviVoiceScreen() {
         style={StyleSheet.absoluteFill}
       />
 
-      {/* Primary: Three.js wireframe sphere via WebView. Falls back to the
-          native SaviOrb underneath while the WebView loads (or if the native
-          react-native-webview module isn't bundled yet). */}
+      {/* Native SVG wireframe sphere — renders instantly, no WebView, no CDN */}
       <View style={styles.sphereWrap} pointerEvents="none">
-        <SaviOrb status={status} />
-        <View style={StyleSheet.absoluteFill}>
-          <WebView
-            originWhitelist={['*']}
-            source={{ html: SAVI_SPHERE_HTML }}
-            style={{ flex: 1, backgroundColor: 'transparent' }}
-            javaScriptEnabled
-            scrollEnabled={false}
-            mixedContentMode="always"
-            opaque={false}
-          />
-        </View>
+        <SaviWireframeSphere status={status} size={340} />
       </View>
 
       {/* Edge glow ring */}

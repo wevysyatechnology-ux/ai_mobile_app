@@ -16,7 +16,7 @@ export const SAVI_SPHERE_HTML = `<!DOCTYPE html>
     #stage { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; background: transparent; }
     canvas { display: block; background: transparent; }
   </style>
-  <script src="https://ajax.googleapis.com/ajax/libs/threejs/r125/three.min.js"><\\/script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\\/script>
 </head>
 <body>
   <div id="stage"></div>

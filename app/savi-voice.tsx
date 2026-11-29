@@ -77,7 +77,8 @@ export default function SaviVoiceScreen() {
         setReply(r.reply);
         setStatus('speaking');
       } catch (err: any) {
-        setReply(err?.message ?? 'Could not process that — try again?');
+        const msg = err?.message || JSON.stringify(err) || 'Could not process that';
+        setReply(`[stop error] ${msg}`);
         setStatus('idle');
       }
       return;
@@ -89,7 +90,8 @@ export default function SaviVoiceScreen() {
       setTranscript('Listening…');
       setStatus('listening');
     } catch (err: any) {
-      setReply(err?.message ?? 'Microphone permission is needed to talk to Savi.');
+      const msg = err?.message || JSON.stringify(err) || 'Unknown error';
+      setReply(`[mic error] ${msg}`);
     }
   };
 

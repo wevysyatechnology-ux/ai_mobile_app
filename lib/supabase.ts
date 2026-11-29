@@ -3,8 +3,13 @@ import { createClient } from '@supabase/supabase-js';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
-const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL || '';
-const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || '';
+// Anon key is PUBLIC (shipped in every build) — hardcoding as a fallback so
+// local release APKs don't break when .env is missing or mis-loaded.
+const FALLBACK_URL = 'https://vlwppdpodavowfnyhtkh.supabase.co';
+const FALLBACK_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZsd3BwZHBvZGF2b3dmbnlodGtoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzAxMjE4NTcsImV4cCI6MjA4NTY5Nzg1N30.OaEap83s2sxAbuTnyhNVKZnZJwvifLyy9kIBm7rikrA';
+
+const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL || FALLBACK_URL;
+const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || FALLBACK_ANON_KEY;
 
 if (!supabaseUrl || !supabaseAnonKey) {
   console.error('🔴 Supabase Configuration Error:');
@@ -28,8 +33,8 @@ const ExpoSecureStoreAdapter = {
 // Use placeholder values if env vars are missing so the app boots and shows an
 // error state instead of crashing. All API calls will fail gracefully.
 export const supabase = createClient(
-  supabaseUrl || 'https://placeholder.supabase.co',
-  supabaseAnonKey || 'placeholder-anon-key',
+  supabaseUrl,
+  supabaseAnonKey,
   {
     auth: {
       storage: Platform.OS === 'web' ? localStorage : ExpoSecureStoreAdapter,

@@ -145,21 +145,21 @@ export default function SaviVoiceScreen() {
         <WebView
           originWhitelist={['*']}
           source={{ html: SAVI_SPHERE_HTML }}
-          style={[styles.webview, { backgroundColor: 'transparent' }]}
-          containerStyle={styles.webviewContainer}
+          style={{ flex: 1, backgroundColor: 'transparent' }}
           javaScriptEnabled
-          domStorageEnabled
+          domStorageEnabled={false}
           scrollEnabled={false}
-          bounces={false}
-          androidLayerType="hardware"
-          setSupportMultipleWindows={false}
           mixedContentMode="always"
           allowsInlineMediaPlayback
-          automaticallyAdjustContentInsets={false}
-          overScrollMode="never"
-          showsVerticalScrollIndicator={false}
-          showsHorizontalScrollIndicator={false}
           opaque={false}
+          onError={({ nativeEvent }) => {
+            console.warn('[Savi WebView error]', nativeEvent);
+            setReply(`[sphere error] ${nativeEvent.description}`);
+          }}
+          onHttpError={({ nativeEvent }) => {
+            console.warn('[Savi WebView http]', nativeEvent.statusCode, nativeEvent.url);
+          }}
+          onMessage={(e) => console.log('[Savi sphere]', e.nativeEvent.data)}
         />
       </View>
 

@@ -21,7 +21,19 @@ export const SAVI_SPHERE_HTML = `<!DOCTYPE html>
 <body>
   <div id="stage"></div>
   <script>
+    function post(msg) {
+      try { window.ReactNativeWebView && window.ReactNativeWebView.postMessage(String(msg)); } catch (e) {}
+    }
+    window.onerror = function (msg, src, line, col, err) {
+      post('JS error ' + msg + ' @ ' + src + ':' + line);
+    };
+    if (typeof THREE === 'undefined') {
+      post('THREE not loaded — CDN blocked?');
+      document.body.style.background = '#2a1010';
+    }
     (function initSphere() {
+      if (typeof THREE === 'undefined') return;
+      post('THREE loaded ok, booting sphere');
       const stage = document.getElementById('stage');
       const size = Math.min(window.innerWidth, window.innerHeight);
 

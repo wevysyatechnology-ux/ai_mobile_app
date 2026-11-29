@@ -12,23 +12,27 @@ export const SAVI_SPHERE_HTML = `<!DOCTYPE html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <style>
-    html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; width: 100%; height: 100%; }
-    #stage { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; background: transparent; }
+    html, body { margin: 0; padding: 0; background: #14231f; overflow: hidden; width: 100%; height: 100%; color: #6ee7b7; font-family: sans-serif; }
+    #stage { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; background: #14231f; }
+    #diag { position: fixed; top: 8px; left: 8px; right: 8px; font-size: 11px; opacity: 0.6; z-index: 10; text-align: center; }
     canvas { display: block; background: transparent; }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\\/script>
 </head>
 <body>
+  <div id="diag">loading three.js…</div>
   <div id="stage"></div>
   <script>
+    var diag = document.getElementById('diag');
     function post(msg) {
       try { window.ReactNativeWebView && window.ReactNativeWebView.postMessage(String(msg)); } catch (e) {}
+      if (diag) diag.textContent = String(msg);
     }
     window.onerror = function (msg, src, line, col, err) {
-      post('JS error ' + msg + ' @ ' + src + ':' + line);
+      post('JS error: ' + msg);
     };
     if (typeof THREE === 'undefined') {
-      post('THREE not loaded — CDN blocked?');
+      post('THREE not loaded — CDN blocked');
       document.body.style.background = '#2a1010';
     }
     (function initSphere() {

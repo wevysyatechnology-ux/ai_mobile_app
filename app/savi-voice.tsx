@@ -33,8 +33,8 @@ type SaviStatus = 'listening' | 'thinking' | 'speaking' | 'idle';
 export default function SaviVoiceScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ q?: string }>();
-  const [status, setStatus] = useState<SaviStatus>('listening');
-  const [transcript, setTranscript] = useState<string>('Namaste. I am Savi. What are we solving today?');
+  const [status, setStatus] = useState<SaviStatus>('idle');
+  const [transcript, setTranscript] = useState<string>('Namaste. I am Savi. Tap the mic and tell me what we are solving today.');
   const [reply, setReply] = useState<string>('');
   const [showKeyboard, setShowKeyboard] = useState(false);
   const [draft, setDraft] = useState('');
@@ -145,13 +145,10 @@ export default function SaviVoiceScreen() {
         <WebView
           originWhitelist={['*']}
           source={{ html: SAVI_SPHERE_HTML }}
-          style={{ flex: 1, backgroundColor: 'transparent' }}
+          style={{ flex: 1 }}
           javaScriptEnabled
-          domStorageEnabled={false}
           scrollEnabled={false}
           mixedContentMode="always"
-          allowsInlineMediaPlayback
-          opaque={false}
           onError={({ nativeEvent }) => {
             console.warn('[Savi WebView error]', nativeEvent);
             setReply(`[sphere error] ${nativeEvent.description}`);

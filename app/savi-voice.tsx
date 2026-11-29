@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import SaviWireframeSphere from '@/components/ai/SaviWireframeSphere';
+import SaviSphere3D from '@/components/ai/SaviSphere3D';
 import {
   Camera as CameraIcon,
   Keyboard as KeyboardIcon,
@@ -156,9 +156,9 @@ export default function SaviVoiceScreen() {
         style={StyleSheet.absoluteFill}
       />
 
-      {/* Native SVG wireframe sphere — renders instantly, no WebView, no CDN */}
+      {/* Native Three.js sphere via expo-gl + @react-three/fiber */}
       <View style={styles.sphereWrap} pointerEvents="none">
-        <SaviWireframeSphere status={status} size={340} />
+        <SaviSphere3D status={status} size={340} />
       </View>
 
       {/* Edge glow ring */}

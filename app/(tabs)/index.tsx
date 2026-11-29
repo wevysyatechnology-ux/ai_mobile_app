@@ -166,7 +166,10 @@ export default function Home() {
 
         <View style={styles.aiSection}>
           <Text style={styles.aiSectionTitle}>Ask Savi — your WeVysya assistant</Text>
-          <AIInputBar onMicPress={() => { }} onTextSubmit={handleTextSubmit} />
+          <AIInputBar
+            onMicPress={() => router.push('/savi-voice' as any)}
+            onTextSubmit={(text) => router.push({ pathname: '/savi-voice', params: { q: text } } as any)}
+          />
           <SmartPromptChips onPromptPress={handlePromptPress} />
         </View>
 

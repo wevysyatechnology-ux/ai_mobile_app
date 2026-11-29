@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import {
   Animated,
@@ -32,6 +32,7 @@ type SaviStatus = 'listening' | 'thinking' | 'speaking' | 'idle';
 
 export default function SaviVoiceScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{ q?: string }>();
   const [status, setStatus] = useState<SaviStatus>('listening');
   const [transcript, setTranscript] = useState<string>('Namaste. I am Savi. What are we solving today?');
   const [reply, setReply] = useState<string>('');
@@ -94,6 +95,13 @@ export default function SaviVoiceScreen() {
 
   useEffect(() => {
     return () => { saviVoiceLoop.cancel().catch(() => {}); };
+  }, []);
+
+  // If the home screen passed a typed question, send it right away.
+  useEffect(() => {
+    const q = typeof params.q === 'string' ? params.q.trim() : '';
+    if (q) sendMessage(q);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

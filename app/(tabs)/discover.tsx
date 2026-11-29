@@ -128,7 +128,7 @@ export default function Discover() {
       slug: 'deals',
       icon: Handshake,
       title: 'Deals',
-      subtitle: 'Share and close transactions',
+      subtitle: 'Post deals, close deals, grow together',
       color: colors.accent_green_bright,
       route: '/deals-form' as const,
     },
@@ -136,7 +136,7 @@ export default function Discover() {
       slug: 'i2we-meetings',
       icon: Users,
       title: 'i2We Meetings',
-      subtitle: 'Connect with house members',
+      subtitle: 'Track one-on-one meetings with members',
       color: colors.accent_green_bright,
       route: '/i2we-form' as const,
     },
@@ -144,7 +144,7 @@ export default function Discover() {
       slug: 'event-meetings',
       icon: CalendarClock,
       title: 'Event Meetings',
-      subtitle: 'Upcoming & completed house events',
+      subtitle: 'Upcoming and past house events',
       color: colors.accent_green_bright,
       route: '/event-meetings' as const,
     },
@@ -152,7 +152,7 @@ export default function Discover() {
       slug: 'connect-requests',
       icon: MessageCircle,
       title: 'Connect Requests',
-      subtitle: 'Manage connection requests & chats',
+      subtitle: 'Manage your connection requests and chats',
       color: colors.accent_green_bright,
       route: '/connect-requests' as const,
     },
@@ -173,7 +173,7 @@ export default function Discover() {
           <Search size={18} color={colors.text_muted} />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search name, profession or city"
+            placeholder="Search by name, profession or city"
             numberOfLines={1}
             placeholderTextColor={colors.text_muted}
             value={searchText}

@@ -156,7 +156,7 @@ export default function Home() {
         <View style={styles.header}>
           <FloatingLogo size="medium" />
           <Text style={styles.greeting}>
-            Hello,{'\n'}
+            Namaskaram,{'\n'}
             <GradientText style={styles.name}>
               {profile?.full_name || 'Member'}
             </GradientText>
@@ -165,7 +165,7 @@ export default function Home() {
         </View>
 
         <View style={styles.aiSection}>
-          <Text style={styles.aiSectionTitle}>Ask WeVysya Assistant</Text>
+          <Text style={styles.aiSectionTitle}>Ask Savi — your WeVysya assistant</Text>
           <AIInputBar onMicPress={() => { }} onTextSubmit={handleTextSubmit} />
           <SmartPromptChips onPromptPress={handlePromptPress} />
         </View>
@@ -257,9 +257,9 @@ export default function Home() {
             ))
           ) : (
             <View style={styles.emptyState}>
-              <Text style={styles.emptyStateText}>No recent activity yet</Text>
+              <Text style={styles.emptyStateText}>Nothing here yet</Text>
               <Text style={styles.emptyStateSubtext}>
-                Start sending links and making deals
+                Send a link or share a deal — your activity will show up here.
               </Text>
             </View>
           )}

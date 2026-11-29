@@ -34,19 +34,19 @@ export default function Profile() {
       }
     } else {
       Alert.alert(
-        'Logout',
-        'Are you sure you want to logout?',
+        'Sign out?',
+        'You can sign back in anytime using the same email.',
         [
-          { text: 'Cancel', style: 'cancel' },
+          { text: 'Stay signed in', style: 'cancel' },
           {
-            text: 'Logout',
+            text: 'Sign out',
             style: 'destructive',
             onPress: async () => {
               try {
                 await signOut();
               } catch (error) {
                 console.error('Logout error:', error);
-                Alert.alert('Error', 'Failed to logout. Please try again.');
+                Alert.alert('Sign-out failed', 'Could not sign you out. Please try once more.');
               }
             },
           },
@@ -57,18 +57,18 @@ export default function Profile() {
 
   const handleChangePassword = async () => {
     if (!currentPassword || !newPassword || !confirmPassword) {
-      const msg = 'Please fill in all fields.';
-      Platform.OS === 'web' ? alert(msg) : Alert.alert('Error', msg);
+      const msg = 'Please fill in all three password fields.';
+      Platform.OS === 'web' ? alert(msg) : Alert.alert('Missing details', msg);
       return;
     }
     if (newPassword.length < 8) {
-      const msg = 'New password must be at least 8 characters.';
-      Platform.OS === 'web' ? alert(msg) : Alert.alert('Error', msg);
+      const msg = 'New password should be at least 8 characters long.';
+      Platform.OS === 'web' ? alert(msg) : Alert.alert('Password too short', msg);
       return;
     }
     if (newPassword !== confirmPassword) {
-      const msg = 'New passwords do not match.';
-      Platform.OS === 'web' ? alert(msg) : Alert.alert('Error', msg);
+      const msg = 'The two new passwords do not match. Please re-check.';
+      Platform.OS === 'web' ? alert(msg) : Alert.alert('Passwords do not match', msg);
       return;
     }
     setPasswordLoading(true);
@@ -79,11 +79,11 @@ export default function Profile() {
         setCurrentPassword('');
         setNewPassword('');
         setConfirmPassword('');
-        const msg = 'Password changed successfully!';
-        Platform.OS === 'web' ? alert(msg) : Alert.alert('Success', msg);
+        const msg = 'Password updated. Dhanyavaadalu for keeping your account safe.';
+        Platform.OS === 'web' ? alert(msg) : Alert.alert('Password updated', msg);
       } else {
-        const msg = result.error || 'Failed to change password.';
-        Platform.OS === 'web' ? alert(msg) : Alert.alert('Error', msg);
+        const msg = result.error || 'Could not change your password. Please try once more.';
+        Platform.OS === 'web' ? alert(msg) : Alert.alert('Change failed', msg);
       }
     } finally {
       setPasswordLoading(false);
@@ -92,7 +92,7 @@ export default function Profile() {
 
   const handleDeleteAccount = async () => {
     if (Platform.OS === 'web') {
-      if (window.confirm('Are you sure, your account will be deleted permanently.')) {
+      if (window.confirm('This will permanently delete your profile and everything in it. There is no going back. Continue?')) {
         try {
           await deleteAccount();
         } catch (error) {
@@ -102,19 +102,19 @@ export default function Profile() {
       }
     } else {
       Alert.alert(
-        'Delete Account',
-        'Are you sure, your account will be deleted permanently.',
+        'Delete your account?',
+        'This will permanently delete your profile and everything in it. There is no going back.',
         [
-          { text: 'Cancel', style: 'cancel' },
+          { text: 'Keep my account', style: 'cancel' },
           {
-            text: 'Proceed',
+            text: 'Delete',
             style: 'destructive',
             onPress: async () => {
               try {
                 await deleteAccount();
               } catch (error) {
                 console.error('Delete error:', error);
-                Alert.alert('Error', 'Failed to delete account. Please try again.');
+                Alert.alert('Could not delete', 'Something went wrong. Please try once more.');
               }
             },
           },
@@ -190,7 +190,7 @@ export default function Profile() {
           activeOpacity={0.7}
         >
           <Settings size={20} color={colors.accent_green_bright} strokeWidth={2} />
-          <Text style={styles.settingsButtonText}>Privacy & AI Settings</Text>
+          <Text style={styles.settingsButtonText}>Privacy and AI settings</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -199,7 +199,7 @@ export default function Profile() {
           activeOpacity={0.7}
         >
           <LogOut size={20} color={colors.danger_red} strokeWidth={2} />
-          <Text style={styles.logoutText}>Logout</Text>
+          <Text style={styles.logoutText}>Sign out</Text>
         </TouchableOpacity>
 
         <Modal
@@ -275,6 +275,7 @@ export default function Profile() {
         >
           <Trash2 size={20} color={colors.danger_red} strokeWidth={2} />
           <Text style={styles.deleteText}>Delete my account</Text>
+
         </TouchableOpacity>
 
         <Text style={styles.versionText}>WeVysya {getVersionLabel()}</Text>

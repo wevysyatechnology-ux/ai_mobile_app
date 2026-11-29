@@ -90,7 +90,7 @@ export default function LinksForm() {
         setSelectedHouse(data[0]);
       }
     } catch (error) {
-      Alert.alert('Error', 'Failed to load houses');
+      Alert.alert('Could not load', 'We were unable to load your houses. Please try once more.');
     }
   };
 
@@ -126,7 +126,7 @@ export default function LinksForm() {
       }
     } catch (error: any) {
       console.error('Error loading house members:', error);
-      Alert.alert('Error', `Failed to load members: ${error.message || 'Unknown error'}`);
+      Alert.alert('Could not load members', error.message || 'Something went wrong. Please try once more.');
     }
   };
 
@@ -170,17 +170,17 @@ export default function LinksForm() {
     console.log('Form data:', formData);
 
     if (!selectedMember) {
-      Alert.alert('Error', 'Please select a house member');
+      Alert.alert('Pick a member', 'Please choose a member from your house to send this link to.');
       return;
     }
     if (isSelf && !profile) {
-      Alert.alert('Error', 'Your profile is not loaded yet. Please try again.');
+      Alert.alert('One moment', 'Your profile is still loading. Please try once more in a second.');
       return;
     }
     const recipient = { id: selectedMember.id, full_name: selectedMember.full_name };
 
     if (!formData.title || (!isSelf && (!formData.contact_name || !formData.contact_phone))) {
-      Alert.alert('Error', 'Please fill in all required fields');
+      Alert.alert('Missing details', 'Please fill in all the required fields before sending the link.');
       return;
     }
 
@@ -280,7 +280,7 @@ export default function LinksForm() {
       });
     } catch (error: any) {
       console.error('Error creating link:', error);
-      Alert.alert('Error', `Failed to create link: ${error.message || 'Unknown error'}`);
+      Alert.alert('Could not send link', error.message || 'Something went wrong. Please try once more.');
     }
   };
 
@@ -487,7 +487,7 @@ export default function LinksForm() {
             keyboardShouldPersistTaps="handled">
             <TextInput
               style={styles.memberSearchInput}
-              placeholder="Search member by name"
+              placeholder="Search for a member by name"
               placeholderTextColor={colors.text_tertiary}
               value={memberSearchQuery}
               onChangeText={setMemberSearchQuery}

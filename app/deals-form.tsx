@@ -27,12 +27,12 @@ export default function DealsForm() {
 
   const handleSubmit = async () => {
     if (!selectedMember) {
-      Alert.alert('Error', 'Please select a member or WeVysya');
+      Alert.alert('Pick a member', 'Please choose a member — or pick WeVysya to open this deal to all members.');
       return;
     }
 
     if (!formData.title || !formData.amount) {
-      Alert.alert('Error', 'Please fill in all required fields');
+      Alert.alert('Missing details', 'Please fill in all the required fields before posting the deal.');
       return;
     }
 
@@ -92,7 +92,7 @@ export default function DealsForm() {
       });
     } catch (error: any) {
       console.error('Error creating deal:', error);
-      Alert.alert('Error', `Failed to create deal: ${error.message || 'Unknown error'}`);
+      Alert.alert('Could not post deal', error.message || 'Something went wrong. Please try once more.');
     }
   };
 
@@ -126,7 +126,7 @@ export default function DealsForm() {
         <TextInput
           style={styles.input}
           {...field('title')}
-          placeholder="Deal Title"
+          placeholder="Deal title"
           placeholderTextColor={colors.text_tertiary}
           value={formData.title}
           onChangeText={(text) => setFormData({ ...formData, title: text })}
@@ -136,7 +136,7 @@ export default function DealsForm() {
         <TextInput
           style={[styles.input, styles.textArea]}
           {...field('description', { multiline: true })}
-          placeholder="Deal Description"
+          placeholder="Describe the deal in a line or two"
           placeholderTextColor={colors.text_tertiary}
           value={formData.description}
           onChangeText={(text) => setFormData({ ...formData, description: text })}
@@ -150,7 +150,7 @@ export default function DealsForm() {
         <TextInput
           style={styles.input}
           {...field('amount')}
-          placeholder="Deal Amount"
+          placeholder="Deal amount in ₹"
           placeholderTextColor={colors.text_tertiary}
           value={formData.amount}
           onChangeText={(text) => setFormData({ ...formData, amount: text })}
@@ -158,7 +158,7 @@ export default function DealsForm() {
         />
 
         <TouchableOpacity style={styles.submitButton} onPress={handleSubmit}>
-          <Text style={styles.submitButtonText}>Create Deal</Text>
+          <Text style={styles.submitButtonText}>Post deal</Text>
         </TouchableOpacity>
       <DevelopedByFooter />
       </ScrollView>

@@ -242,7 +242,7 @@ export default function SignupScreen() {
                   },
                 ]}
               >
-                Create Account
+                Create your account
               </Animated.Text>
 
               <Animated.Text
@@ -254,7 +254,7 @@ export default function SignupScreen() {
                   },
                 ]}
               >
-                Join WeVysya to connect with your community
+                Join WeVysya and meet fellow Vysya entrepreneurs
               </Animated.Text>
             </View>
 
@@ -321,7 +321,7 @@ export default function SignupScreen() {
               </TouchableOpacity>
 
               <View style={styles.footer}>
-                <Text style={styles.footerText}>Already have an account?</Text>
+                <Text style={styles.footerText}>Already a member?</Text>
                 <TouchableOpacity
                   onPress={() => router.push('/auth/login')}
                   disabled={isLoading}>

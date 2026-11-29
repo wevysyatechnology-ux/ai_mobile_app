@@ -130,7 +130,7 @@ export default function LoginScreen() {
 
   const handleEmailLogin = async () => {
     if (!email.trim() || !password.trim()) {
-      setError('Please enter both email and password');
+      setError('Please enter both your email and password.');
       return;
     }
 
@@ -152,7 +152,7 @@ export default function LoginScreen() {
         // emails are registered). Don't claim "account does not exist" here;
         // that's simply wrong whenever the email is valid but the password
         // isn't, which is the common case.
-        errorMsg = 'Incorrect email or password. Please try again, or contact admin if you need help.';
+        errorMsg = 'That email or password did not match. Please try once more, or reach out to the admin if you need help.';
       }
       // Show membership restriction errors as a prominent Alert popup
       if (errorMsg.toLowerCase().includes('contact your administrator')) {
@@ -231,7 +231,7 @@ export default function LoginScreen() {
                 },
               ]}
             >
-              Welcome to WeVysya
+              Namaskaram. Welcome to WeVysya
             </Animated.Text>
 
             <Animated.Text
@@ -243,7 +243,7 @@ export default function LoginScreen() {
                 },
               ]}
             >
-              Sign in with your email and password
+              Sign in with your email and password to continue
             </Animated.Text>
           </View>
 
@@ -308,7 +308,7 @@ export default function LoginScreen() {
                 </TouchableOpacity>
 
                 <View style={styles.signupPrompt}>
-                  <Text style={styles.signupText}>Don't have an account?</Text>
+                  <Text style={styles.signupText}>New to WeVysya?</Text>
                   <TouchableOpacity
                     onPress={() => router.push('/auth/signup')}
                     disabled={isLoading}>

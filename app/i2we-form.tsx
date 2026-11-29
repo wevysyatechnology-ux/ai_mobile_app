@@ -61,7 +61,7 @@ export default function I2WeForm() {
     const selectedDateString = formatDateForInput(selectedDate);
 
     if (selectedDateString > maxDateString) {
-      Alert.alert('Invalid Date', 'Please select today or a past date.');
+      Alert.alert('Pick a valid date', 'Please choose today or a past date for the meeting.');
       return;
     }
 
@@ -77,17 +77,17 @@ export default function I2WeForm() {
 
   const handleSubmit = async () => {
     if (!selectedMember) {
-      Alert.alert('Error', 'Please select a house member');
+      Alert.alert('Pick a member', 'Please choose a member from your house to meet with.');
       return;
     }
 
     if (!formData.meeting_date) {
-      Alert.alert('Error', 'Please select a meeting date');
+      Alert.alert('Pick a date', 'Please choose a date for the meeting.');
       return;
     }
 
     if (formData.meeting_date > maxDateString) {
-      Alert.alert('Error', 'Please choose today or a past date for the meeting');
+      Alert.alert('Pick a valid date', 'The meeting date must be today or in the past.');
       return;
     }
 
@@ -117,14 +117,14 @@ export default function I2WeForm() {
       });
       setSelectedMember(null);
 
-      Alert.alert('Success', 'Meeting recorded successfully', [
+      Alert.alert('Meeting recorded', 'Your i2We meeting has been saved. Dhanyavaadalu for logging it.', [
         {
           text: 'OK',
           onPress: () => router.replace('/(tabs)'),
         },
       ]);
     } catch (error) {
-      Alert.alert('Error', 'Failed to record meeting');
+      Alert.alert('Could not save', 'We were unable to record your meeting. Please try once more.');
     }
   };
 
@@ -204,7 +204,7 @@ export default function I2WeForm() {
         <TextInput
           style={[styles.input, styles.textArea]}
           {...field('notes', { multiline: true })}
-          placeholder="Add meeting agenda, topics to discuss..."
+          placeholder="What did you discuss? Add agenda, notes or next steps..."
           placeholderTextColor={colors.text_tertiary}
           value={formData.notes}
           onChangeText={(text) => setFormData({ ...formData, notes: text })}
@@ -213,7 +213,7 @@ export default function I2WeForm() {
         />
 
         <TouchableOpacity style={styles.submitButton} onPress={handleSubmit}>
-          <Text style={styles.submitButtonText}>Save Meeting</Text>
+          <Text style={styles.submitButtonText}>Save meeting</Text>
         </TouchableOpacity>
       <DevelopedByFooter />
       </ScrollView>

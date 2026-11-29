@@ -25,7 +25,7 @@ export default function VerifyScreen() {
 
   const handleVerifyOTP = async () => {
     if (!otp.trim()) {
-      setError('Please enter the OTP');
+      setError('Please enter the OTP sent to your phone.');
       return;
     }
 
@@ -39,7 +39,7 @@ export default function VerifyScreen() {
     if (result.success) {
       router.replace('/auth/profile-setup');
     } else {
-      setError(result.error || 'Invalid OTP');
+      setError(result.error || 'That OTP did not match. Please try once more.');
     }
   };
 

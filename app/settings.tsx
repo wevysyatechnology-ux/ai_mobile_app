@@ -99,7 +99,7 @@ export default function Settings() {
         showsVerticalScrollIndicator={false}
       >
         {/* Section: AI & Privacy */}
-        <Text style={styles.sectionLabel}>AI & Privacy</Text>
+        <Text style={styles.sectionLabel}>AI and privacy</Text>
 
         <View style={styles.card}>
           {/* Icon + Title row */}
@@ -108,7 +108,7 @@ export default function Settings() {
               <ShieldCheck size={22} color={colors.accent_green_bright} strokeWidth={2} />
             </View>
             <View style={styles.cardTitleBlock}>
-              <Text style={styles.cardTitle}>WeVysya AI Data Processing</Text>
+              <Text style={styles.cardTitle}>WeVysya AI — data processing</Text>
               <Text style={[styles.statusBadge, { color: statusColor }]}>
                 {statusLabel}
               </Text>
@@ -132,23 +132,21 @@ export default function Settings() {
           <View style={styles.infoRow}>
             <Info size={14} color={colors.text_muted} strokeWidth={2} />
             <Text style={styles.infoText}>
-              Your inputs (such as queries and interactions) are securely sent to
-              OpenAI for processing.
+              What you type or speak to the AI is securely sent to OpenAI for processing.
             </Text>
           </View>
           <View style={styles.infoRow}>
             <Info size={14} color={colors.text_muted} strokeWidth={2} />
             <Text style={styles.infoText}>
-              These inputs are used solely to generate responses and are{' '}
-              <Text style={styles.infoTextBold}>not</Text> used for advertising or
-              tracking.
+              Your inputs are used only to generate helpful responses — they are{' '}
+              <Text style={styles.infoTextBold}>not</Text> used for advertising or tracking.
             </Text>
           </View>
           <View style={styles.infoRow}>
             <Info size={14} color={colors.text_muted} strokeWidth={2} />
             <Text style={styles.infoText}>
-              You can revoke this consent at any time by toggling the switch above.
-              Disabling will turn off all AI features.
+              You can withdraw consent anytime using the switch above. Turning it off
+              will disable all AI features in the app.
             </Text>
           </View>
         </View>
@@ -161,7 +159,7 @@ export default function Settings() {
             activeOpacity={0.8}
           >
             <ShieldCheck size={18} color={colors.bg_primary} strokeWidth={2} />
-            <Text style={styles.acceptButtonText}>Grant AI Consent</Text>
+            <Text style={styles.acceptButtonText}>Grant AI consent</Text>
           </TouchableOpacity>
         )}
 
@@ -171,13 +169,13 @@ export default function Settings() {
             onPress={() => handleToggle(false)}
             activeOpacity={0.8}
           >
-            <Text style={styles.revokeButtonText}>Revoke AI Consent</Text>
+            <Text style={styles.revokeButtonText}>Withdraw AI consent</Text>
           </TouchableOpacity>
         )}
 
         {/* Notice footer */}
         <Text style={styles.footerNote}>
-          WeVysya respects your privacy. You have full control over how your data is
+          WeVysya respects your privacy. You are always in control of how your data is
           used for AI features.
         </Text>
         <Text style={styles.versionText}>WeVysya {getVersionLabel()}</Text>

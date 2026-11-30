@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { router } from 'expo-router';
 import { Link as LinkIcon, Handshake, Users, Sparkles, ChevronRight } from 'lucide-react-native';
 import { colors, spacing, borderRadius, fontSize } from '@/constants/theme';
 import AIEmptyState from '@/components/shared/AIEmptyState';
@@ -298,7 +299,12 @@ export default function Activity() {
                     <Text style={styles.emptyText}>Nothing here under this filter — try the other tab.</Text>
                   ) : (
                     filteredLinks.map((link) => (
-                      <View key={link.id} style={styles.detailCard}>
+                      <TouchableOpacity
+                        key={link.id}
+                        style={styles.detailCard}
+                        onPress={() => router.push({ pathname: '/link-detail', params: { id: link.id } } as any)}
+                        activeOpacity={0.8}
+                      >
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
                           <Text style={[styles.itemTitle, { flex: 1 }]}>{link.title}</Text>
                           {link.status === 'converted' && (
@@ -342,12 +348,12 @@ export default function Activity() {
 
                         <TouchableOpacity
                           style={styles.viewMoreButton}
-                          onPress={() => toggleExpanded(link.id, setExpandedLinks)}>
+                          onPress={(e) => { e.stopPropagation(); toggleExpanded(link.id, setExpandedLinks); }}>
                           <Text style={styles.viewMoreText}>
                             {expandedLinks[link.id] ? 'View less' : 'View more'}
                           </Text>
                         </TouchableOpacity>
-                      </View>
+                      </TouchableOpacity>
                     ))
                   )}
                 </>
@@ -386,7 +392,12 @@ export default function Activity() {
                     <Text style={styles.emptyText}>No deals to show right now — go close one with a brother.</Text>
                   ) : (
                     deals.map((deal) => (
-                      <View key={deal.id} style={styles.detailCard}>
+                      <TouchableOpacity
+                        key={deal.id}
+                        style={styles.detailCard}
+                        onPress={() => router.push({ pathname: '/deal-detail', params: { id: deal.id } } as any)}
+                        activeOpacity={0.8}
+                      >
                         <Text style={styles.itemTitle}>{deal.title}</Text>
                         <Text style={styles.itemSubText}>₹{deal.amount}</Text>
                         <Text style={styles.itemMeta}>{formatTimestamp(deal.created_at)}</Text>
@@ -410,12 +421,12 @@ export default function Activity() {
 
                         <TouchableOpacity
                           style={styles.viewMoreButton}
-                          onPress={() => toggleExpanded(deal.id, setExpandedDeals)}>
+                          onPress={(e) => { e.stopPropagation(); toggleExpanded(deal.id, setExpandedDeals); }}>
                           <Text style={styles.viewMoreText}>
                             {expandedDeals[deal.id] ? 'View less' : 'View more'}
                           </Text>
                         </TouchableOpacity>
-                      </View>
+                      </TouchableOpacity>
                     ))
                   )}
                 </>
@@ -454,7 +465,12 @@ export default function Activity() {
                     <Text style={styles.emptyText}>No i2We yet — one coffee this week is enough to start.</Text>
                   ) : (
                     meetings.map((meeting) => (
-                      <View key={meeting.id} style={styles.detailCard}>
+                      <TouchableOpacity
+                        key={meeting.id}
+                        style={styles.detailCard}
+                        onPress={() => router.push({ pathname: '/i2we-detail', params: { id: meeting.id } } as any)}
+                        activeOpacity={0.8}
+                      >
                         <Text style={styles.itemTitle}>Meeting</Text>
                         <Text style={styles.itemSubText}>
                           {new Date(meeting.meeting_date).toLocaleString()}
@@ -476,12 +492,12 @@ export default function Activity() {
 
                         <TouchableOpacity
                           style={styles.viewMoreButton}
-                          onPress={() => toggleExpanded(meeting.id, setExpandedMeetings)}>
+                          onPress={(e) => { e.stopPropagation(); toggleExpanded(meeting.id, setExpandedMeetings); }}>
                           <Text style={styles.viewMoreText}>
                             {expandedMeetings[meeting.id] ? 'View less' : 'View more'}
                           </Text>
                         </TouchableOpacity>
-                      </View>
+                      </TouchableOpacity>
                     ))
                   )}
                 </>

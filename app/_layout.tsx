@@ -85,6 +85,9 @@ export default function RootLayout() {
             <Stack.Screen name="event-meetings" options={{ headerShown: false }} />
             <Stack.Screen name="event-detail" options={{ headerShown: false }} />
             <Stack.Screen name="attendance-scan" options={{ headerShown: false }} />
+            <Stack.Screen name="link-detail" options={{ headerShown: false, animation: 'slide_from_right' }} />
+            <Stack.Screen name="deal-detail" options={{ headerShown: false, animation: 'slide_from_right' }} />
+            <Stack.Screen name="i2we-detail" options={{ headerShown: false, animation: 'slide_from_right' }} />
             <Stack.Screen
               name="savi-voice"
               options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }}

@@ -449,7 +449,7 @@ export default function ChannelDetailScreen() {
                   <TouchableOpacity
                     key={link.id}
                     style={styles.postCard}
-                    onPress={() => setSelectedLink(link)}
+                    onPress={() => router.push({ pathname: '/link-detail', params: { id: link.id } } as any)}
                     activeOpacity={0.75}>
                     <View style={styles.linkHeaderRow}>
                       <Text style={styles.postTitle}>{link.title}</Text>
@@ -489,7 +489,7 @@ export default function ChannelDetailScreen() {
                     key={deal.id}
                     style={styles.postCard}
                     activeOpacity={0.8}
-                    onPress={() => setSelectedDeal(deal)}>
+                    onPress={() => router.push({ pathname: '/deal-detail', params: { id: deal.id } } as any)}>
                     <Text style={styles.postTitle}>{deal.title}</Text>
                     <Text style={styles.postContent}>Amount: ₹{deal.amount}</Text>
                     <Text style={styles.postContent}>Received from: {dealSourceName(deal)}</Text>
@@ -512,7 +512,12 @@ export default function ChannelDetailScreen() {
                 </View>
               ) : (
                 meetings.map((meeting) => (
-                  <View key={meeting.id} style={styles.postCard}>
+                  <TouchableOpacity
+                    key={meeting.id}
+                    style={styles.postCard}
+                    onPress={() => router.push({ pathname: '/i2we-detail', params: { id: meeting.id } } as any)}
+                    activeOpacity={0.8}
+                  >
                     <Text style={styles.postTitle}>i2We Meeting</Text>
                     <Text style={styles.postContent}>Status: {formatLabel(meeting.status)}</Text>
                     <Text style={styles.postContent}>
@@ -522,7 +527,7 @@ export default function ChannelDetailScreen() {
                     <Text style={styles.postDate}>
                       {new Date(meeting.created_at).toLocaleDateString()}
                     </Text>
-                  </View>
+                  </TouchableOpacity>
                 ))
               )}
             </>

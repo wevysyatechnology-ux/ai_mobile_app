@@ -74,7 +74,7 @@ export default function ChannelDetailScreen() {
     if (normalizedSlug.includes('deal')) return 'deals';
     if (
       normalizedSlug.includes('i2We') ||
-      normalizedSlug.includes('12we') ||
+      normalizedSlug.includes('i2we') || normalizedSlug.includes('12we') ||
       normalizedSlug.includes('meeting')
     ) {
       return 'meetings';
@@ -199,7 +199,7 @@ export default function ChannelDetailScreen() {
     const normalizedName = (targetChannel.name || '').toLowerCase();
     const isI2WeChannel =
       normalizedSlug.includes('i2We') ||
-      normalizedSlug.includes('12we') ||
+      normalizedSlug.includes('i2we') || normalizedSlug.includes('12we') ||
       normalizedSlug.includes('meeting') ||
       normalizedName.includes('i2We') ||
       normalizedName.includes('meeting');

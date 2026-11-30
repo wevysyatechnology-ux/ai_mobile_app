@@ -7,6 +7,8 @@ export interface CreateDealData {
   amount: number;
   deal_type?: 'house_deal' | 'wevysya_deal' | null;
   from_member_id?: string | null;
+  to_member_id?: string | null;
+  source_link_id?: string | null;
 }
 
 export const DealsService = {
@@ -42,13 +44,14 @@ export const DealsService = {
         .from('core_deals')
         .insert({
           creator_id: userData.user.id,
-          to_member_id: userData.user.id,
+          to_member_id: dealData.to_member_id || userData.user.id,
           from_member_id: dealData.from_member_id || null,
           house_id: houseId,
           title: dealData.title,
           description: dealData.description || null,
           amount: dealData.amount,
           deal_type: dealData.deal_type || null,
+          source_link_id: dealData.source_link_id || null,
           status: 'closed',
         })
         .select()

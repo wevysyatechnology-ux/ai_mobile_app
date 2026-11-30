@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet, TextInput, ScrollView, TouchableOpacity, Alert } from 'react-native';
-import { useState } from 'react';
-import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
 import { colors, spacing } from '@/constants/theme';
 import { DealsService } from '@/services/dealsService';
@@ -16,14 +16,44 @@ import { format } from 'date-fns';
 export default function DealsForm() {
   const { field, toolbar } = useFormFields(['title', 'description', 'amount']);
   const { profile } = useAuth();
+  const params = useLocalSearchParams<{
+    source_link_id?: string;
+    title?: string;
+    description?: string;
+    from_member_id?: string;
+  }>();
   const [selectedMember, setSelectedMember] = useState<PickedMember | null>(null);
   const [success, setSuccess] = useState<null | { title: string; message: string; details: [string, string][]; receipt?: ReceiptData }>(null);
+  const sourceLinkId = typeof params.source_link_id === 'string' ? params.source_link_id : null;
 
   const [formData, setFormData] = useState({
-    title: '',
-    description: '',
+    title: typeof params.title === 'string' ? params.title : '',
+    description: typeof params.description === 'string' ? params.description : '',
     amount: '',
   });
+
+  // When arriving from a Link, auto-select the giver as the member this deal credits.
+  useEffect(() => {
+    const giverId = typeof params.from_member_id === 'string' ? params.from_member_id : null;
+    if (!giverId || selectedMember) return;
+    (async () => {
+      try {
+        const { data } = await (await import('@/lib/supabase')).supabase
+          .from('users_profile')
+          .select('id, full_name, profile_photo, avatar_url')
+          .eq('id', giverId)
+          .maybeSingle();
+        if (data) {
+          setSelectedMember({
+            id: data.id,
+            full_name: data.full_name || 'Member',
+            profile_photo: data.profile_photo || data.avatar_url || null,
+          } as PickedMember);
+        }
+      } catch { /* ignore */ }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleSubmit = async () => {
     if (!selectedMember) {
@@ -47,7 +77,22 @@ export default function DealsForm() {
         amount: parseFloat(formData.amount),
         deal_type: isWeVysyaDeal ? 'wevysya_deal' : 'house_deal',
         from_member_id: fromMemberId,
+        source_link_id: sourceLinkId || undefined,
       });
+
+      // If this deal came from a Link, flip the Link to 'converted' and
+      // cross-link it to the new Deal row.
+      if (sourceLinkId && result?.id) {
+        try {
+          const { supabase } = await import('@/lib/supabase');
+          await supabase
+            .from('core_links')
+            .update({ status: 'converted', closed_as_deal_id: result.id })
+            .eq('id', sourceLinkId);
+        } catch (e) {
+          console.warn('Deal created, but Link status update failed', e);
+        }
+      }
 
       // Send notification to the member (if not WeVysya deal)
       if (!isWeVysyaDeal && profile) {

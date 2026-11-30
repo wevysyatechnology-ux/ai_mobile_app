@@ -742,6 +742,13 @@ export default function ChannelDetailScreen() {
                   </Text>
                 </View>
 
+                {selectedDeal.source_link_id ? (
+                  <View style={styles.modalRow}>
+                    <Text style={styles.modalLabel}>From</Text>
+                    <Text style={[styles.modalValue, { color: '#6EE7B7' }]}>Converted from a Link</Text>
+                  </View>
+                ) : null}
+
                 <TouchableOpacity style={styles.modalCloseBtn} onPress={() => setSelectedDeal(null)}>
                   <Text style={styles.modalCloseBtnText}>Close</Text>
                 </TouchableOpacity>
@@ -806,7 +813,12 @@ export default function ChannelDetailScreen() {
 
                 <View style={styles.modalRow}>
                   <Text style={styles.modalLabel}>Status</Text>
-                  <Text style={styles.modalValue}>{formatLabel(selectedLink.status)}</Text>
+                  <Text style={[
+                    styles.modalValue,
+                    selectedLink.status === 'converted' && { color: '#6EE7B7', fontWeight: '700' },
+                  ]}>
+                    {selectedLink.status === 'converted' ? 'Converted to a Deal' : formatLabel(selectedLink.status)}
+                  </Text>
                 </View>
 
                 <View style={styles.modalRow}>
@@ -827,6 +839,55 @@ export default function ChannelDetailScreen() {
                     {new Date(selectedLink.created_at).toLocaleDateString()}
                   </Text>
                 </View>
+
+                {/* Convert-to-Deal actions — only for the receiver, only if not already converted */}
+                {selectedLink.to_user_id === user?.id && selectedLink.status !== 'converted' && selectedLink.status !== 'closed' && (
+                  <View style={styles.linkActionsRow}>
+                    <TouchableOpacity
+                      style={styles.linkActionPrimary}
+                      onPress={async () => {
+                        const link = selectedLink;
+                        setSelectedLink(null);
+                        router.push({
+                          pathname: '/deals-form',
+                          params: {
+                            source_link_id: link.id,
+                            title: link.title,
+                            description: link.description || '',
+                            from_member_id: link.from_user_id,
+                          },
+                        } as any);
+                      }}>
+                      <Text style={styles.linkActionPrimaryText}>Apply as Deal</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={styles.linkActionGhost}
+                      onPress={async () => {
+                        try {
+                          await LinksService.convertLinkToDeal(selectedLink);
+                          setSelectedLink(null);
+                          // Optimistic refresh — pull updated links list
+                          loadChannelData();
+                        } catch (err: any) {
+                          console.error('[convertLinkToDeal]', err);
+                        }
+                      }}>
+                      <Text style={styles.linkActionGhostText}>Mark as Converted</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+
+                {selectedLink.status === 'converted' && selectedLink.closed_as_deal_id && (
+                  <TouchableOpacity
+                    style={styles.linkActionPrimary}
+                    onPress={() => {
+                      setSelectedLink(null);
+                      // Jump to the deal (deals live in channel-detail too, so route there)
+                      router.push('/(tabs)/activity');
+                    }}>
+                    <Text style={styles.linkActionPrimaryText}>View Deal</Text>
+                  </TouchableOpacity>
+                )}
 
                 <TouchableOpacity
                   style={styles.modalCloseBtn}
@@ -1213,5 +1274,36 @@ const styles = StyleSheet.create({
     fontSize: TYPOGRAPHY.sizes.md,
     fontWeight: '700',
     color: COLORS.onPrimary || '#000',
+  },
+  linkActionsRow: {
+    flexDirection: 'row',
+    gap: SPACING.sm,
+    marginTop: SPACING.md,
+  },
+  linkActionPrimary: {
+    flex: 1,
+    backgroundColor: '#34D399',
+    borderRadius: RADIUS.md,
+    paddingVertical: SPACING.md,
+    alignItems: 'center',
+  },
+  linkActionPrimaryText: {
+    fontSize: TYPOGRAPHY.sizes.md,
+    fontWeight: '700',
+    color: '#14231F',
+  },
+  linkActionGhost: {
+    flex: 1,
+    borderRadius: RADIUS.md,
+    paddingVertical: SPACING.md,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(52,211,153,0.5)',
+    backgroundColor: 'rgba(13,57,52,0.4)',
+  },
+  linkActionGhostText: {
+    fontSize: TYPOGRAPHY.sizes.sm,
+    fontWeight: '600',
+    color: '#6EE7B7',
   },
 });

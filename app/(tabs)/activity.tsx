@@ -299,7 +299,18 @@ export default function Activity() {
                   ) : (
                     filteredLinks.map((link) => (
                       <View key={link.id} style={styles.detailCard}>
-                        <Text style={styles.itemTitle}>{link.title}</Text>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+                          <Text style={[styles.itemTitle, { flex: 1 }]}>{link.title}</Text>
+                          {link.status === 'converted' && (
+                            <View style={{
+                              paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999,
+                              backgroundColor: 'rgba(52,211,153,0.18)',
+                              borderWidth: 1, borderColor: 'rgba(52,211,153,0.5)',
+                            }}>
+                              <Text style={{ color: '#6EE7B7', fontSize: 10, fontWeight: '700', letterSpacing: 0.8 }}>CONVERTED</Text>
+                            </View>
+                          )}
+                        </View>
                         <Text style={styles.itemSubText}>{link.contact_name}</Text>
                         <Text style={styles.itemMeta}>{formatTimestamp(link.created_at)}</Text>
 
@@ -315,7 +326,9 @@ export default function Activity() {
 
                         {expandedLinks[link.id] && (
                           <View style={styles.detailContent}>
-                            <Text style={styles.detailLine}>Status: {formatLabel(link.status)}</Text>
+                            <Text style={styles.detailLine}>
+                              Status: {link.status === 'converted' ? 'Converted to a Deal' : formatLabel(link.status)}
+                            </Text>
                             <Text style={styles.detailLine}>Urgency: {link.urgency}/10</Text>
                             <Text style={styles.detailLine}>Phone: {link.contact_phone}</Text>
                             <Text style={styles.detailLine}>

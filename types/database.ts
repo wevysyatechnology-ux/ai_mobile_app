@@ -2,7 +2,7 @@ export type VerticalType = 'inner_circle' | 'open_circle';
 export type MembershipType = 'regular' | 'privileged';
 export type MembershipStatus = 'active' | 'expired' | 'suspended' | 'resigned' | 'terminated';
 export const BLOCKED_MEMBER_STATUSES: MembershipStatus[] = ['resigned', 'expired', 'terminated'];
-export type LinkStatus = 'open' | 'closed';
+export type LinkStatus = 'open' | 'closed' | 'converted';
 export type AttendanceStatus = 'normal' | 'probation' | 'category_open' | 'removal_eligible';
 
 export interface UserProfile {
@@ -82,6 +82,7 @@ export interface CoreLink {
   house_id: string;
   status: LinkStatus;
   created_at: string;
+  closed_as_deal_id?: string | null;
 }
 
 export interface CoreDeal {
@@ -96,6 +97,7 @@ export interface CoreDeal {
   deal_type: 'house_deal' | 'wevysya_deal';
   status: 'open' | 'in_progress' | 'completed' | 'closed';
   created_at: string;
+  source_link_id?: string | null;
 }
 
 export interface DealParticipant {

@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
-import { CoreLink, UserProfile } from '@/types/database';
+import { CoreLink, CoreDeal, UserProfile } from '@/types/database';
+import { DealsService } from '@/services/dealsService';
 
 export interface CreateLinkData {
   to_user_id: string;
@@ -188,13 +189,41 @@ export const LinksService = {
     }];
   },
 
-  async updateLinkStatus(linkId: string, status: 'open' | 'closed'): Promise<void> {
+  async updateLinkStatus(linkId: string, status: 'open' | 'closed' | 'converted'): Promise<void> {
     const { error } = await supabase
       .from('core_links')
       .update({ status })
       .eq('id', linkId);
 
     if (error) throw error;
+  },
+
+  /**
+   * One-tap conversion: create a minimal Deal from a Link (amount 0, pre-filled
+   * title/description, credits the Link giver), then flip the Link to
+   * 'converted' and cross-reference both rows. Returns the new Deal so the
+   * caller can route to it.
+   */
+  async convertLinkToDeal(link: CoreLink, amount = 0): Promise<CoreDeal> {
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData.user) throw new Error('Not authenticated');
+
+    const deal = await DealsService.createDeal({
+      title: link.title,
+      description: link.description || undefined,
+      amount,
+      from_member_id: link.from_user_id,
+      to_member_id: userData.user.id,
+      source_link_id: link.id,
+    });
+
+    const { error } = await supabase
+      .from('core_links')
+      .update({ status: 'converted', closed_as_deal_id: deal.id })
+      .eq('id', link.id);
+    if (error) throw error;
+
+    return deal;
   },
 
   async getLinksGivenCount(): Promise<number> {

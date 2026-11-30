@@ -120,7 +120,7 @@ export default function Discover() {
       slug: 'links',
       icon: Link,
       title: 'Links',
-      subtitle: 'Share business links and opportunities',
+      subtitle: 'Pass on an opportunity to a fellow member',
       color: colors.accent_green_bright,
       route: '/links-form' as const,
     },
@@ -128,7 +128,7 @@ export default function Discover() {
       slug: 'deals',
       icon: Handshake,
       title: 'Deals',
-      subtitle: 'Post deals, close deals, grow together',
+      subtitle: 'Log the business you closed with the WE',
       color: colors.accent_green_bright,
       route: '/deals-form' as const,
     },
@@ -136,7 +136,7 @@ export default function Discover() {
       slug: 'i2we-meetings',
       icon: Users,
       title: 'i2We Meetings',
-      subtitle: 'Track one-on-one meetings with members',
+      subtitle: 'Note down your one-to-one with a member',
       color: colors.accent_green_bright,
       route: '/i2we-form' as const,
     },
@@ -144,7 +144,7 @@ export default function Discover() {
       slug: 'event-meetings',
       icon: CalendarClock,
       title: 'Event Meetings',
-      subtitle: 'Upcoming and past house events',
+      subtitle: 'House gatherings — upcoming and past',
       color: colors.accent_green_bright,
       route: '/event-meetings' as const,
     },
@@ -152,7 +152,7 @@ export default function Discover() {
       slug: 'connect-requests',
       icon: MessageCircle,
       title: 'Link Requests',
-      subtitle: 'Manage your link requests and chats',
+      subtitle: 'Requests and chats waiting for your reply',
       color: colors.accent_green_bright,
       route: '/connect-requests' as const,
     },
@@ -173,7 +173,7 @@ export default function Discover() {
           <Search size={18} color={colors.text_muted} />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search by name, profession or city"
+            placeholder="Search a name, business or city…"
             numberOfLines={1}
             placeholderTextColor={colors.text_muted}
             value={searchText}
@@ -222,23 +222,23 @@ export default function Discover() {
           <View style={styles.channelsContent}>
             <Text style={styles.channelsTitle}>All Channels</Text>
             <Text style={styles.channelsSubtitle}>
-              Browse all collaboration channels
+              Every room our members are talking in
             </Text>
           </View>
         </TouchableOpacity>
 
         <DiscoverSection
-          title="Members Near You"
+          title="Members from your House"
           members={houseMembers}
           isLoading={membersLoading}
         />
         <DiscoverSection
-          title="Top Professionals"
+          title="Entrepreneurs to watch"
           members={houseMembers}
           isLoading={membersLoading}
         />
         <DiscoverSection
-          title="Recommended for You"
+          title="People Savi thinks you should meet"
           members={houseMembers}
           isLoading={membersLoading}
         />

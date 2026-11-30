@@ -4,7 +4,7 @@ import { Sparkles, Users, TrendingUp } from 'lucide-react-native';
 import { colors, spacing, fontSize, borderRadius } from '@/constants/theme';
 import { useAIConsent } from '@/contexts/AIConsentContext';
 
-type ActionKey = 'profile' | 'connections' | 'performance';
+type ActionKey = 'profile' | 'links' | 'performance';
 
 const ACTIONS: Array<{
   key: ActionKey;
@@ -15,44 +15,44 @@ const ACTIONS: Array<{
   {
     key: 'profile',
     icon: Sparkles,
-    label: 'Improve my profile',
-    description: 'AI suggestions to enhance visibility',
+    label: 'Polish my profile',
+    description: 'Little touches that help members find you',
   },
   {
-    key: 'connections',
+    key: 'links',
     icon: Users,
-    label: 'Suggest connections',
-    description: 'Find members you should meet',
+    label: 'Suggest links',
+    description: 'Members Savi thinks you should meet',
   },
   {
     key: 'performance',
     icon: TrendingUp,
-    label: 'How am I performing?',
-    description: 'Get insights on your engagement',
+    label: 'How am I doing?',
+    description: 'Your activity, in one honest glance',
   },
 ];
 
 const SOON_MESSAGES: Record<ActionKey, { title: string; body: string; goLabel: string }> = {
   profile: {
-    title: 'Coming soon with Savi',
-    body: 'Savi, your AI assistant, will review your profile and suggest improvements. Until then, open your profile to keep it fresh.',
+    title: 'Savi is getting ready',
+    body: 'Soon Savi will look through your profile and quietly suggest what to add. Till then, open it yourself and keep it fresh — it opens the right doors.',
     goLabel: 'Open my profile',
   },
-  connections: {
-    title: 'Coming soon with Savi',
-    body: 'Savi will soon suggest members you should meet. For now, explore members in Discover.',
+  links: {
+    title: 'Savi is getting ready',
+    body: 'Soon Savi will point you to members worth meeting. Till then, have a look through Discover — someone good is always a few taps away.',
     goLabel: 'Browse members',
   },
   performance: {
-    title: 'Coming soon with Savi',
-    body: 'Savi will share insights on your engagement. For now, see your links, deals and meetings in Activity.',
+    title: 'Savi is getting ready',
+    body: 'Soon Savi will share how you are showing up here. Till then, your links, deals and meetings are all waiting in Activity.',
     goLabel: 'Open Activity',
   },
 };
 
 const GO_ROUTES: Record<ActionKey, string> = {
   profile: '/(tabs)/profile',
-  connections: '/(tabs)/discover',
+  links: '/(tabs)/discover',
   performance: '/(tabs)/activity',
 };
 
@@ -92,7 +92,7 @@ export default function AIProfileActions() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>AI Insights</Text>
+      <Text style={styles.title}>A word from Savi</Text>
       {ACTIONS.map((action) => {
         const IconComponent = action.icon;
         return (

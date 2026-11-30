@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { Link as LinkIcon, Handshake, Users, Sparkles, ChevronRight } from 'lucide-react-native';
 import { colors, spacing, borderRadius, fontSize } from '@/constants/theme';
 import AIEmptyState from '@/components/shared/AIEmptyState';
 import FloatingLogo from '@/components/shared/FloatingLogo';
@@ -138,30 +139,32 @@ export default function Activity() {
   const aiSuggestions = useMemo<AISuggestionItem[]>(() => {
     const suggestions: AISuggestionItem[] = [];
 
-    if (links.length > 0) {
+    const openCount = links.filter((link) => link.status === 'open').length;
+    if (openCount > 0) {
       suggestions.push({
         id: 'ai-links-followup',
-        title: 'Follow up on open links',
-        summary: `${links.filter((link) => link.status === 'open').length} open links need action`,
-        detail: `You currently have ${links.filter((link) => link.status === 'open').length} open link(s). Prioritize high-urgency links and close completed ones to keep your pipeline clean.`,
+        title: 'Close the loop on open links',
+        summary: `${openCount} ${openCount === 1 ? 'link is' : 'links are'} still waiting on you`,
+        detail: `You have ${openCount} open link${openCount === 1 ? '' : 's'}. A quick follow-up today keeps the goodwill flowing both ways, na?`,
       });
     }
 
     if (deals.length > 0) {
       suggestions.push({
         id: 'ai-deal-progress',
-        title: 'Review recent deals',
-        summary: `${deals.length} total deal records found`,
-        detail: `You have ${deals.length} deal(s) in activity. Update status for active deals and ensure completed deals are marked correctly for accurate reporting.`,
+        title: 'Keep your deals up to date',
+        summary: `${deals.length} ${deals.length === 1 ? 'deal' : 'deals'} on record`,
+        detail: `You have ${deals.length} deal${deals.length === 1 ? '' : 's'} logged. Mark the ones that closed so your trail stays clean — the WE loves a settled ledger.`,
       });
     }
 
-    if (meetings.length > 0) {
+    const scheduled = meetings.filter((meeting) => meeting.status === 'scheduled').length;
+    if (scheduled > 0) {
       suggestions.push({
         id: 'ai-meeting-prep',
-        title: 'Prepare for upcoming meetings',
-        summary: `${meetings.filter((meeting) => meeting.status === 'scheduled').length} scheduled meetings`,
-        detail: `You have ${meetings.filter((meeting) => meeting.status === 'scheduled').length} scheduled meeting(s). Add notes in advance so next actions are clear after each meeting.`,
+        title: 'Prep for your upcoming i2We',
+        summary: `${scheduled} meeting${scheduled === 1 ? '' : 's'} coming up`,
+        detail: `${scheduled} i2We ${scheduled === 1 ? 'meeting is' : 'meetings are'} on the calendar. A few notes beforehand will save you a lot after.`,
       });
     }
 
@@ -205,22 +208,56 @@ export default function Activity() {
         <View style={styles.headerContainer}>
           <FloatingLogo size="medium" />
           <Text style={styles.header}>Activity</Text>
+          <Text style={styles.headerSubtitle}>
+            Your work with the community — all in one place.
+          </Text>
         </View>
 
+        {!isLoading && (
+          <View style={styles.statsRow}>
+            <View style={styles.statChip}>
+              <Text style={styles.statNumber}>{links.length}</Text>
+              <Text style={styles.statLabel}>Links</Text>
+            </View>
+            <View style={styles.statChip}>
+              <Text style={styles.statNumber}>{deals.length}</Text>
+              <Text style={styles.statLabel}>Deals</Text>
+            </View>
+            <View style={styles.statChip}>
+              <Text style={styles.statNumber}>{meetings.length}</Text>
+              <Text style={styles.statLabel}>i2We</Text>
+            </View>
+          </View>
+        )}
+
         {isLoading ? (
-          <AIEmptyState message="Loading your activity..." />
+          <AIEmptyState message="Gathering your activity, one moment…" />
         ) : (
           <>
-            <View style={styles.sectionCard}>
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={() => toggleSection('links')}
+              style={styles.sectionCard}
+            >
               <View style={styles.sectionHeaderRow}>
-                <Text style={styles.sectionTitle}>Your links</Text>
-                <TouchableOpacity
-                  style={styles.sectionToggleButton}
-                  onPress={() => toggleSection('links')}>
-                  <Text style={styles.sectionToggleText}>
-                    {expandedSections.links ? 'Collapse' : 'Expand'}
-                  </Text>
-                </TouchableOpacity>
+                <View style={styles.sectionLeft}>
+                  <View style={[styles.sectionIcon, { backgroundColor: 'rgba(52,211,153,0.15)' }]}>
+                    <LinkIcon size={18} color={colors.accent_green_bright} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.sectionTitle}>Your links</Text>
+                    <Text style={styles.sectionPreview}>
+                      {links.length > 0
+                        ? `${links.filter((l) => l.to_user_id === userId).length} received · ${links.filter((l) => l.from_user_id === userId).length} given`
+                        : 'No links yet — pass the first one on'}
+                    </Text>
+                  </View>
+                </View>
+                <ChevronRight
+                  size={18}
+                  color={colors.text_muted}
+                  style={{ transform: [{ rotate: expandedSections.links ? '90deg' : '0deg' }] }}
+                />
               </View>
 
               {expandedSections.links && (
@@ -237,7 +274,7 @@ export default function Activity() {
                           styles.filterText,
                           linkFilter === 'received' && styles.filterTextActive,
                         ]}>
-                        Received
+                        Received by me
                       </Text>
                     </TouchableOpacity>
 
@@ -252,13 +289,13 @@ export default function Activity() {
                           styles.filterText,
                           linkFilter === 'given' && styles.filterTextActive,
                         ]}>
-                        Given
+                        Given by me
                       </Text>
                     </TouchableOpacity>
                   </View>
 
                   {filteredLinks.length === 0 ? (
-                    <Text style={styles.emptyText}>No links match this filter yet.</Text>
+                    <Text style={styles.emptyText}>Nothing here under this filter — try the other tab.</Text>
                   ) : (
                     filteredLinks.map((link) => (
                       <View key={link.id} style={styles.detailCard}>
@@ -302,24 +339,38 @@ export default function Activity() {
                   )}
                 </>
               )}
-            </View>
+            </TouchableOpacity>
 
-            <View style={styles.sectionCard}>
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={() => toggleSection('deals')}
+              style={styles.sectionCard}
+            >
               <View style={styles.sectionHeaderRow}>
-                <Text style={styles.sectionTitle}>New deals</Text>
-                <TouchableOpacity
-                  style={styles.sectionToggleButton}
-                  onPress={() => toggleSection('deals')}>
-                  <Text style={styles.sectionToggleText}>
-                    {expandedSections.deals ? 'Collapse' : 'Expand'}
-                  </Text>
-                </TouchableOpacity>
+                <View style={styles.sectionLeft}>
+                  <View style={[styles.sectionIcon, { backgroundColor: 'rgba(110,231,183,0.15)' }]}>
+                    <Handshake size={18} color={colors.accent_green_glow} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.sectionTitle}>Deals closed</Text>
+                    <Text style={styles.sectionPreview}>
+                      {deals.length > 0
+                        ? `${deals.length} ${deals.length === 1 ? 'deal' : 'deals'} on record · total ₹${deals.reduce((s, d) => s + (Number(d.amount) || 0), 0).toLocaleString('en-IN')}`
+                        : 'No deals logged yet'}
+                    </Text>
+                  </View>
+                </View>
+                <ChevronRight
+                  size={18}
+                  color={colors.text_muted}
+                  style={{ transform: [{ rotate: expandedSections.deals ? '90deg' : '0deg' }] }}
+                />
               </View>
 
               {expandedSections.deals && (
                 <>
                   {deals.length === 0 ? (
-                    <Text style={styles.emptyText}>No deals to show right now.</Text>
+                    <Text style={styles.emptyText}>No deals to show right now — go close one with a brother.</Text>
                   ) : (
                     deals.map((deal) => (
                       <View key={deal.id} style={styles.detailCard}>
@@ -356,24 +407,38 @@ export default function Activity() {
                   )}
                 </>
               )}
-            </View>
+            </TouchableOpacity>
 
-            <View style={styles.sectionCard}>
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={() => toggleSection('meetings')}
+              style={styles.sectionCard}
+            >
               <View style={styles.sectionHeaderRow}>
-                <Text style={styles.sectionTitle}>Upcoming meetings</Text>
-                <TouchableOpacity
-                  style={styles.sectionToggleButton}
-                  onPress={() => toggleSection('meetings')}>
-                  <Text style={styles.sectionToggleText}>
-                    {expandedSections.meetings ? 'Collapse' : 'Expand'}
-                  </Text>
-                </TouchableOpacity>
+                <View style={styles.sectionLeft}>
+                  <View style={[styles.sectionIcon, { backgroundColor: 'rgba(49,117,89,0.25)' }]}>
+                    <Users size={18} color={colors.accent_green_glow} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.sectionTitle}>i2We meetings</Text>
+                    <Text style={styles.sectionPreview}>
+                      {meetings.length > 0
+                        ? `${meetings.filter((m) => m.status === 'scheduled').length} scheduled · ${meetings.length} on record`
+                        : 'No one-to-one notes yet'}
+                    </Text>
+                  </View>
+                </View>
+                <ChevronRight
+                  size={18}
+                  color={colors.text_muted}
+                  style={{ transform: [{ rotate: expandedSections.meetings ? '90deg' : '0deg' }] }}
+                />
               </View>
 
               {expandedSections.meetings && (
                 <>
                   {meetings.length === 0 ? (
-                    <Text style={styles.emptyText}>No meetings scheduled yet.</Text>
+                    <Text style={styles.emptyText}>No i2We yet — one coffee this week is enough to start.</Text>
                   ) : (
                     meetings.map((meeting) => (
                       <View key={meeting.id} style={styles.detailCard}>
@@ -408,24 +473,38 @@ export default function Activity() {
                   )}
                 </>
               )}
-            </View>
+            </TouchableOpacity>
 
-            <View style={styles.sectionCard}>
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={() => toggleSection('suggestions')}
+              style={[styles.sectionCard, styles.saviCard]}
+            >
               <View style={styles.sectionHeaderRow}>
-                <Text style={styles.sectionTitle}>Suggestions from Savi</Text>
-                <TouchableOpacity
-                  style={styles.sectionToggleButton}
-                  onPress={() => toggleSection('suggestions')}>
-                  <Text style={styles.sectionToggleText}>
-                    {expandedSections.suggestions ? 'Collapse' : 'Expand'}
-                  </Text>
-                </TouchableOpacity>
+                <View style={styles.sectionLeft}>
+                  <View style={[styles.sectionIcon, { backgroundColor: 'rgba(52,211,153,0.2)' }]}>
+                    <Sparkles size={18} color={colors.accent_green_bright} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.sectionTitle}>A nudge from Savi</Text>
+                    <Text style={styles.sectionPreview}>
+                      {aiSuggestions.length > 0
+                        ? aiSuggestions[0].summary
+                        : 'Savi will drop in once there is something worth saying'}
+                    </Text>
+                  </View>
+                </View>
+                <ChevronRight
+                  size={18}
+                  color={colors.text_muted}
+                  style={{ transform: [{ rotate: expandedSections.suggestions ? '90deg' : '0deg' }] }}
+                />
               </View>
 
               {expandedSections.suggestions && (
                 <>
                   {aiSuggestions.length === 0 ? (
-                    <Text style={styles.emptyText}>Savi has no suggestions for you right now.</Text>
+                    <Text style={styles.emptyText}>All quiet from Savi's end — your house is in order.</Text>
                   ) : (
                     aiSuggestions.map((suggestion) => (
                       <View key={suggestion.id} style={styles.detailCard}>
@@ -450,7 +529,7 @@ export default function Activity() {
                   )}
                 </>
               )}
-            </View>
+            </TouchableOpacity>
           </>
         )}
 
@@ -459,7 +538,7 @@ export default function Activity() {
           deals.length === 0 &&
           meetings.length === 0 &&
           aiSuggestions.length === 0 && (
-          <AIEmptyState message="Want me to suggest people you should connect with?" />
+          <AIEmptyState message="Quiet here for now. Want Savi to point you to a few members worth meeting?" />
         )}
       <DevelopedByFooter />
       </ScrollView>
@@ -488,24 +567,83 @@ const styles = StyleSheet.create({
     letterSpacing: -1,
     marginTop: spacing.lg,
   },
+  headerSubtitle: {
+    textAlign: 'center',
+    fontFamily: 'Poppins-Regular',
+    fontSize: fontSize.sm,
+    color: colors.text_muted,
+    marginTop: spacing.xs,
+    paddingHorizontal: spacing.lg,
+  },
+  statsRow: {
+    flexDirection: 'row',
+    gap: spacing.md,
+    marginBottom: spacing.xl,
+  },
+  statChip: {
+    flex: 1,
+    backgroundColor: colors.bg_secondary,
+    borderRadius: borderRadius.card,
+    borderWidth: 1,
+    borderColor: 'rgba(52,211,153,0.18)',
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.sm,
+    alignItems: 'center',
+  },
+  statNumber: {
+    fontFamily: 'Poppins-Bold',
+    fontSize: 28,
+    color: colors.accent_green_bright,
+    lineHeight: 32,
+  },
+  statLabel: {
+    fontFamily: 'Poppins-Medium',
+    fontSize: 11,
+    color: colors.text_muted,
+    letterSpacing: 1.2,
+    marginTop: 2,
+    textTransform: 'uppercase',
+  },
   sectionCard: {
     backgroundColor: colors.bg_secondary,
     borderRadius: borderRadius.card,
     borderWidth: 1,
     borderColor: colors.border_secondary,
     padding: spacing.lg,
-    marginBottom: spacing.lg,
+    marginBottom: spacing.md,
+  },
+  saviCard: {
+    borderColor: 'rgba(52,211,153,0.4)',
+    backgroundColor: 'rgba(13,57,52,0.5)',
   },
   sectionTitle: {
     fontFamily: 'Poppins-SemiBold',
-    fontSize: fontSize.lg,
+    fontSize: fontSize.md,
     color: colors.text_primary,
+  },
+  sectionPreview: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 12.5,
+    color: colors.text_muted,
+    marginTop: 2,
+  },
+  sectionLeft: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  sectionIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 999,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   sectionHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: spacing.md,
   },
   sectionToggleButton: {
     backgroundColor: colors.bg_card,

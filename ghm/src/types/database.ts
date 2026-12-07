@@ -24,6 +24,7 @@ export type ApprovalRequestType =
 export interface UserProfile {
   id: string;
   full_name: string;
+  email: string | null;
   phone_number: string | null;
   vertical_type: 'inner_circle' | 'open_circle' | null;
   country: string | null;

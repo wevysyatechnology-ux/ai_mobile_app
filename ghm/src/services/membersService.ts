@@ -93,4 +93,21 @@ export const membersService = {
     if (error) throw error;
     return data || [];
   },
+
+  /**
+   * Admin: reset a member's password and/or correct their e-mail.
+   * Calls the admin-reset-user edge function (server-side service_role).
+   * Pass at least one of new_password or new_email.
+   */
+  async resetMemberAccount(
+    userId: string,
+    options: { new_password?: string; new_email?: string },
+  ): Promise<{ ok: true; email: string | null; password_changed: boolean; email_changed: boolean }> {
+    const { data, error } = await supabase.functions.invoke('admin-reset-user', {
+      body: { user_id: userId, ...options },
+    });
+    if (error) throw error;
+    if ((data as any)?.error) throw new Error((data as any).error);
+    return data as any;
+  },
 };

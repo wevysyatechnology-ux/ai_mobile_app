@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
 import { membersService } from '../services/membersService';
 import type { MemberWithDetails } from '../types/database';
+import ResetAccountModal from '../components/ResetAccountModal';
 
 export default function MembersPage() {
   const [members, setMembers] = useState<MemberWithDetails[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'all' | 'inner_circle' | 'open_circle'>('all');
   const [updatingAccessId, setUpdatingAccessId] = useState<string | null>(null);
+  const [resetTarget, setResetTarget] = useState<MemberWithDetails | null>(null);
+  const [resetBanner, setResetBanner] = useState<string | null>(null);
 
   useEffect(() => {
     loadMembers();
@@ -86,6 +89,21 @@ export default function MembersPage() {
         <p style={{ color: 'var(--text-secondary)' }}>View and manage all WeVysya members</p>
       </div>
 
+      {resetBanner ? (
+        <div
+          style={{
+            marginBottom: '1rem',
+            padding: '0.75rem 1rem',
+            borderRadius: '8px',
+            backgroundColor: 'rgba(42,255,106,0.1)',
+            color: 'var(--accent-primary)',
+            fontSize: '0.875rem',
+          }}
+        >
+          {resetBanner}
+        </div>
+      ) : null}
+
       <div style={{ marginBottom: '1.5rem', display: 'flex', gap: '1rem' }}>
         {['all', 'inner_circle', 'open_circle'].map((f) => (
           <button
@@ -120,6 +138,7 @@ export default function MembersPage() {
             <thead>
               <tr style={{ backgroundColor: 'var(--bg-tertiary)' }}>
                 <th style={tableHeaderStyle}>Name</th>
+                <th style={tableHeaderStyle}>Email</th>
                 <th style={tableHeaderStyle}>Phone</th>
                 <th style={tableHeaderStyle}>Vertical</th>
                 <th style={tableHeaderStyle}>City</th>
@@ -127,6 +146,7 @@ export default function MembersPage() {
                 <th style={tableHeaderStyle}>Attendance</th>
                 <th style={tableHeaderStyle}>Status</th>
                 <th style={tableHeaderStyle}>Mobile App Access</th>
+                <th style={tableHeaderStyle}>Account</th>
               </tr>
             </thead>
             <tbody>
@@ -138,6 +158,12 @@ export default function MembersPage() {
                   }}
                 >
                   <td style={tableCellStyle}>{member.full_name}</td>
+                  <td
+                    style={{ ...tableCellStyle, color: 'var(--text-secondary)', fontSize: '0.8125rem', maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                    title={member.email || ''}
+                  >
+                    {member.email || <span style={{ color: 'var(--text-muted)' }}>—</span>}
+                  </td>
                   <td style={tableCellStyle}>{member.phone_number || '-'}</td>
                   <td style={tableCellStyle}>
                     <span
@@ -215,6 +241,23 @@ export default function MembersPage() {
                       </span>
                     </label>
                   </td>
+                  <td style={tableCellStyle}>
+                    <button
+                      onClick={() => setResetTarget(member)}
+                      style={{
+                        padding: '0.375rem 0.75rem',
+                        borderRadius: '6px',
+                        border: '1px solid var(--border-color)',
+                        backgroundColor: 'transparent',
+                        color: 'var(--accent-primary)',
+                        fontSize: '0.75rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Reset
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -225,6 +268,20 @@ export default function MembersPage() {
       {filteredMembers.length === 0 && (
         <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)' }}>No members found</div>
       )}
+
+      {resetTarget ? (
+        <ResetAccountModal
+          member={resetTarget}
+          onClose={() => setResetTarget(null)}
+          onDone={({ email }) => {
+            const name = resetTarget.full_name;
+            setResetTarget(null);
+            setResetBanner(`Updated ${name}'s account${email ? ` (sign-in email: ${email})` : ''}.`);
+            loadMembers();
+            setTimeout(() => setResetBanner(null), 6000);
+          }}
+        />
+      ) : null}
     </div>
   );
 }
